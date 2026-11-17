@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Arcano</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+:root{
+  --fundo:#0b0410; --painel:#140a1d; --painel2:#1d0f2a; --linha:#33194a;
+  --texto:#f3eafa; --suave:#a993bd; --roxo:#8323b5; --lavanda:#deaaf9; --roxo-suave:#2a1240;
+  --py:#7cc4ff; --cs:#deaaf9; --ok:#5ee09a; --okfundo:#0f2a1d; --erro:#ff7a93; --errofundo:#2c1019; --ambar:#ffc66d;
+  --codigo:#0e0716; --barra:rgba(11,4,16,.92);
+  --f-titulo:'Sora','Segoe UI',sans-serif; --f-texto:'Inter','Segoe UI',system-ui,sans-serif; --f-mono:'JetBrains Mono',Consolas,monospace;
+  color-scheme:dark;
+}
+@media (prefers-color-scheme: light){
+  :root:not([data-theme="dark"]){
+    --fundo:#f8f3fd; --painel:#ffffff; --painel2:#f1e6fb; --linha:#dfc9f3; --texto:#1d0f2a; --suave:#6a5880;
+    --roxo:#8323b5; --lavanda:#8323b5; --roxo-suave:#efe0fb; --py:#1d63a6; --cs:#8323b5;
+    --ok:#157a44; --okfundo:#e1f6ea; --erro:#b4173a; --errofundo:#fde4ea; --ambar:#a26100; --codigo:#f6effc; --barra:rgba(248,243,253,.94); color-scheme:light;
+  }
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--fundo);color:var(--texto);font-family:var(--f-texto);font-size:16px;line-height:1.6;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--f-titulo);line-height:1.2;margin:0;text-wrap:balance}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+code,pre,kbd,textarea,input,.teclas,.cod-linha,.peca,.console{font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+:focus-visible{outline:3px solid var(--lavanda);outline-offset:2px}
+code{font-family:var(--f-mono);font-size:.88em;background:var(--codigo);border:1px solid var(--linha);padding:1px 6px;border-radius:6px}
+.g{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right))}
+.w{max-width:760px;margin:0 auto}
+
+.topo{position:sticky;top:0;z-index:20;background:var(--barra);backdrop-filter:blur(10px);border-bottom:1px solid var(--linha)}
+.topo .w{display:flex;align-items:center;gap:10px;min-height:58px}
+.marca{font-family:var(--f-titulo);font-weight:700;font-size:19px;letter-spacing:.02em;flex:1;display:flex;align-items:center;gap:8px;min-width:0}
+.marca small{font-family:var(--f-texto);font-weight:500;font-size:12px;color:var(--suave);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chama{display:flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;background:var(--roxo-suave);color:var(--lavanda);font-weight:600;font-size:14px;font-variant-numeric:tabular-nums}
+.voltar{width:40px;height:40px;border-radius:12px;border:1px solid var(--linha);background:var(--painel);display:grid;place-items:center;flex:none}
+
+main{padding-block:20px 120px}
+main .w{display:flex;flex-direction:column;gap:20px}
+.rotulo{font-size:12.5px;font-weight:600;color:var(--suave);letter-spacing:.06em;text-transform:uppercase}
+.suave{color:var(--suave)}
+
+.abas{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--barra);backdrop-filter:blur(10px);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+.abas .w{display:grid;grid-template-columns:repeat(5,1fr)}
+.tabela-dicas{display:flex;flex-direction:column;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:var(--painel)}
+.tabela-dicas div{display:grid;grid-template-columns:64px 1fr;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--linha);font-size:14.5px}
+.tabela-dicas div:first-child{border-top:0}
+.tabela-dicas code{justify-self:start;font-size:14px;color:var(--lavanda)}
+.tabela-dicas small{display:block;color:var(--suave);font-size:12.5px}
+kbd{font-family:var(--f-mono);font-size:12px;padding:1px 6px;border-radius:5px;border:1px solid var(--linha);border-bottom-width:2px;background:var(--painel2)}
+.aba{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;padding:9px 4px 8px;font-size:12px;font-weight:600;color:var(--suave);min-height:60px}
+.aba span:first-child{font-size:19px;line-height:1.2}
+.aba.on{color:var(--lavanda)}
+
+.btn{border:0;border-radius:14px;padding:12px 18px;font-weight:600;background:var(--roxo);color:#fff;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.fantasma{background:var(--painel);border:1.5px solid var(--linha);color:var(--texto)}
+.btn.peq{min-height:38px;padding:7px 14px;font-size:14px;border-radius:11px}
+.btn.cheio{width:100%}
+
+.hero{border-radius:22px;padding:20px;border:1px solid var(--linha);background:radial-gradient(120% 90% at 100% 0%,rgba(131,35,181,.45),transparent 60%),var(--painel);display:flex;flex-direction:column;gap:12px}
+.hero h2{font-size:21px}
+.trilho{height:8px;background:var(--fundo);border-radius:99px;overflow:hidden}
+.trilho i{display:block;height:100%;background:linear-gradient(90deg,var(--roxo),var(--lavanda));border-radius:99px}
+.numeros{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.num{background:var(--painel);border:1px solid var(--linha);border-radius:16px;padding:12px;display:flex;flex-direction:column}
+.num b{font-family:var(--f-titulo);font-size:22px;font-variant-numeric:tabular-nums}
+.num span{font-size:12.5px;color:var(--suave);line-height:1.3}
+.cartao{background:var(--painel);border:1px solid var(--linha);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.desafio{border-color:var(--roxo)}
+.desafio .rotulo{color:var(--ambar)}
+
+.lista{display:flex;flex-direction:column;border:1px solid var(--linha);border-radius:16px;overflow:hidden;background:var(--painel)}
+.linha-l{display:flex;align-items:center;gap:12px;padding:12px 14px;border:0;border-top:1px solid var(--linha);background:none;text-align:left;width:100%;min-height:58px}
+.linha-l:first-child{border-top:0}
+.linha-l:hover:not(:disabled){background:var(--painel2)}
+.linha-l:disabled{cursor:default;color:var(--suave)}
+.linha-l .bola{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12.5px;font-weight:600;border:1.5px solid var(--linha);color:var(--suave)}
+.linha-l.pronta .bola{border-color:var(--lavanda);color:var(--lavanda)}
+.linha-l.feita .bola{background:var(--roxo);border-color:var(--roxo);color:#fff}
+.linha-l .t{flex:1;min-width:0;display:flex;flex-direction:column}
+.linha-l .t small{font-size:12.5px;color:var(--suave)}
+.seg{display:flex;gap:4px;padding:4px;background:var(--painel);border:1px solid var(--linha);border-radius:14px;overflow-x:auto}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 12px;font-size:14px;font-weight:600;color:var(--suave);white-space:nowrap;min-height:40px}
+.seg button.on{background:var(--roxo);color:#fff}
+
+.passos{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.passo{display:flex;flex-direction:column;gap:6px;font-size:12.5px;font-weight:600;color:var(--suave)}
+.passo i{display:block;height:5px;border-radius:99px;background:var(--painel2)}
+.passo.visto i{background:var(--roxo-suave)}
+.passo.on{color:var(--lavanda)}
+.passo.on i{background:var(--roxo)}
+.texto{display:flex;flex-direction:column;gap:12px;max-width:66ch}
+.texto ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:4px}
+.analogia{border-left:3px solid var(--roxo);padding:10px 14px;background:var(--roxo-suave);border-radius:0 12px 12px 0;font-size:15px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:640px){.duo{grid-template-columns:1fr}}
+.quadro{min-width:0;display:flex;flex-direction:column;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:var(--codigo)}
+.quadro .ling{font-size:12px;font-weight:600;padding:7px 12px;border-bottom:1px solid var(--linha);background:var(--painel);display:flex;justify-content:space-between}
+.quadro.py .ling{color:var(--py)} .quadro.cs .ling{color:var(--cs)}
+pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--f-mono);font-size:13.5px;line-height:1.6;white-space:pre}
+.erros-comuns{display:flex;flex-direction:column;gap:8px}
+.erros-comuns div{display:flex;gap:10px;font-size:14.5px;padding:10px 12px;border-radius:12px;background:var(--errofundo)}
+.erros-comuns b{color:var(--erro);flex:none}
+
+.ex{background:var(--painel);border:1px solid var(--linha);border-radius:20px;padding:18px;display:flex;flex-direction:column;gap:14px}
+.ex .tipo{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--lavanda)}
+.ex .enunciado{font-family:var(--f-titulo);font-size:18px;font-weight:600;line-height:1.35}
+.pontos{display:flex;gap:6px}
+.pontos i{flex:1;height:5px;border-radius:99px;background:var(--painel2)}
+.pontos i.ok{background:var(--ok)} .pontos i.mal{background:var(--erro)} .pontos i.agora{background:var(--roxo)}
+.opcoes{display:grid;gap:8px}
+.op{display:flex;gap:10px;align-items:center;text-align:left;width:100%;border:1.5px solid var(--linha);background:var(--painel2);border-radius:12px;padding:11px 12px;min-height:50px}
+.op:hover:not(:disabled){border-color:var(--lavanda)}
+.op:disabled{cursor:default}
+.op b{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-size:12px;background:var(--fundo);border:1px solid var(--linha)}
+.op.ok{border-color:var(--ok);background:var(--okfundo)}
+.op.mal{border-color:var(--erro);background:var(--errofundo)}
+.op.apagada{opacity:.5}
+.op pre{padding:0;font-size:13px;white-space:pre-wrap}
+.retorno{font-size:14.5px;padding:11px 13px;border-radius:12px;background:var(--painel2)}
+.retorno.ok strong{color:var(--ok)} .retorno.mal strong{color:var(--erro)}
+.lacuna{font-family:var(--f-mono);font-size:13.5px;width:5.5ch;text-align:center;background:var(--roxo-suave);color:var(--lavanda);border:1.5px dashed var(--lavanda);border-radius:7px;padding:1px 4px}
+.cod-linhas{display:flex;flex-direction:column;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:var(--codigo)}
+.cod-linha{display:flex;gap:12px;align-items:center;border:0;border-top:1px solid var(--linha);background:none;padding:9px 12px;text-align:left;font-family:var(--f-mono);font-size:13.5px;white-space:pre;min-height:44px}
+.cod-linha:first-child{border-top:0}
+.cod-linha .n{color:var(--suave);width:2ch;text-align:right;flex:none}
+.cod-linha:hover:not(:disabled){background:var(--painel2)}
+.cod-linha.ok{background:var(--okfundo)} .cod-linha.mal{background:var(--errofundo)}
+.cod-linha.usada{opacity:.3}
+.montagem{min-height:60px;border:1.5px dashed var(--linha);border-radius:14px;padding:6px;display:flex;flex-direction:column;gap:4px;background:var(--codigo)}
+.montagem:empty::before{content:"Toque nas linhas abaixo, na ordem certa";color:var(--suave);font-size:14px;padding:10px}
+.montagem .peca{font-family:var(--f-mono);font-size:13.5px;white-space:pre;padding:6px 10px;border-radius:8px;background:var(--painel2);border:0;text-align:left}
+
+.editor{display:flex;flex-direction:column;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:var(--codigo)}
+.editor .barra-ed{display:flex;align-items:center;gap:8px;padding:6px 8px 6px 12px;border-bottom:1px solid var(--linha);background:var(--painel);font-size:12px;font-weight:600;color:var(--py)}
+.editor .barra-ed .esp{flex:1}
+.editor textarea{display:block;width:100%;min-height:190px;resize:vertical;border:0;outline:0;background:transparent;color:var(--texto);font-family:var(--f-mono);font-size:14px;line-height:1.6;padding:12px 14px;tab-size:4;white-space:pre;overflow:auto}
+.teclas{display:flex;gap:6px;overflow-x:auto;padding:8px;border-bottom:1px solid var(--linha);background:var(--painel2);scrollbar-width:none}
+.teclas.solta{border:1px solid var(--linha);border-radius:12px}
+.teclas button{flex:none;min-width:40px;height:38px;padding:0 10px;border-radius:9px;border:1px solid var(--linha);background:var(--painel);font-family:var(--f-mono);font-size:15px;font-weight:600;color:var(--lavanda)}
+.teclas button:active{background:var(--roxo);color:#fff}
+.console{font-family:var(--f-mono);font-size:13px;white-space:pre-wrap;padding:10px 14px;border-top:1px solid var(--linha);background:#07030b;color:#e7dcf0;min-height:44px;max-height:220px;overflow:auto}
+.console:empty::before{content:"A saída aparece aqui";color:var(--suave)}
+.console .er{color:var(--erro)}
+.testes{display:flex;flex-direction:column;gap:6px}
+.teste{display:flex;gap:10px;align-items:baseline;font-size:14px;padding:8px 12px;border-radius:10px;background:var(--painel2)}
+.teste.ok{background:var(--okfundo)} .teste.mal{background:var(--errofundo)}
+.teste code{background:none;border:0;padding:0}
+.dicas{display:flex;flex-direction:column;gap:8px}
+.dica{font-size:14.5px;padding:10px 12px;border-radius:12px;background:var(--roxo-suave)}
+.carregando{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--suave)}
+.carregando::before{content:"";width:12px;height:12px;border-radius:50%;border:2px solid var(--linha);border-top-color:var(--lavanda);animation:gira .8s linear infinite}
+@keyframes gira{to{transform:rotate(360deg)}}
+
+.barra-acao{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--barra);backdrop-filter:blur(10px);border-top:1px solid var(--linha);padding-bottom:env(safe-area-inset-bottom)}
+.barra-acao .w{display:flex;gap:10px;padding-block:10px}
+.barra-acao .btn{flex:1}
+.final{text-align:center;align-items:center}
+.final .grande{font-family:var(--f-titulo);font-size:52px;font-weight:700;color:var(--lavanda);font-variant-numeric:tabular-nums}
+.xp-ganho{color:var(--ambar);font-weight:700}
+.aviso{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:40;background:var(--texto);color:var(--fundo);padding:10px 16px;border-radius:99px;font-size:14px;font-weight:600;max-width:calc(100% - 32px)}
+.barra-prog{display:flex;flex-direction:column;gap:6px}
+.barra-prog .top{display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="topo g"><div class="w" id="topo"></div></header>
+<main class="g"><div class="w" id="tela"></div></main>
+<nav class="abas" id="abas"><div class="w g" id="abas-lista"></div></nav>
+<div class="barra-acao" id="barra-acao" hidden><div class="w g" id="acoes"></div></div>
+<div class="aviso" id="aviso" hidden></div>
+<input type="file" id="arquivo-importar" accept="application/json" hidden>
+
+<script>
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// TRILHA
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+const TRILHA = [
+  { id: 'logica', nome: 'Lógica', desc: 'A ideia primeiro; depois Python e C# lado a lado.', niveis: [
+    { nome: 'Básico', itens: [['algoritmo', 'Algoritmo: pensar passo a passo'], ['variaveis', 'Variáveis e tipos'], ['operadores', 'Operadores'], ['condicionais', 'Condicionais (if/else)'], ['lacos', 'Laços (for e while)'], ['funcoes', 'Funções'], ['listas', 'Listas e textos']] },
+    { nome: 'Intermediário', itens: [[null, 'Dicionários'], [null, 'Recursão'], [null, 'Busca e ordenação'], [null, 'Orientação a objetos'], [null, 'Exceções'], [null, 'Arquivos']] },
+    { nome: 'Avançado', itens: [[null, 'Complexidade (Big O)'], [null, 'Árvores e grafos'], [null, 'Assíncrono'], [null, 'APIs e JSON'], [null, 'SQL']] },
+  ] },
+  { id: 'python', nome: 'Python', desc: 'Só Python, do print ao projeto.', niveis: [
+    { nome: 'Básico', itens: [[null, 'print e input'], [null, 'f-strings'], [null, 'Listas, tuplas e sets'], [null, 'Dicionários']] },
+    { nome: 'Intermediário', itens: [[null, 'List comprehension'], [null, 'Arquivos, JSON e CSV'], [null, 'Classes'], [null, 'Regex']] },
+    { nome: 'Avançado', itens: [[null, 'Generators e decorators'], [null, 'asyncio'], [null, 'Testes'], [null, 'Automação']] },
+  ] },
+  { id: 'csharp', nome: 'C#', desc: 'Só C#, do console à Web API.', niveis: [
+    { nome: 'Básico', itens: [[null, 'Estrutura de um projeto'], [null, 'Tipos e Console'], [null, 'if e switch'], [null, 'Arrays e List']] },
+    { nome: 'Intermediário', itens: [[null, 'Classes e propriedades'], [null, 'LINQ'], [null, 'Exceções'], [null, 'Generics']] },
+    { nome: 'Avançado', itens: [[null, 'async/await'], [null, 'Entity Framework'], [null, 'Web API'], [null, 'SOLID']] },
+  ] },
+];
+const PRONTAS = ['condicionais'];
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// LIÇÃO DE EXEMPLO
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+const LICOES = {
+  condicionais: {
+    titulo: 'Condicionais (if/else)',
+    ideia: `<p>Um programa nem sempre faz a mesma coisa. Às vezes ele precisa <strong>escolher um caminho</strong> dependendo de uma situação. É para isso que serve a condicional.</p>
+<p>A estrutura é sempre a mesma: <strong>se</strong> uma condição for verdadeira, faz uma coisa; <strong>senão</strong>, faz outra.</p>
+<div class="analogia">⋆˚✮ Igual a sair de casa: <em>se</em> estiver chovendo, leva o guarda-chuva; <em>senão</em>, vai sem. A condição é "está chovendo?", e a resposta só pode ser sim ou não.</div>
+<p>A condição é uma comparação que dá <code>verdadeiro</code> ou <code>falso</code>:</p>
+<ul><li><code>&gt;</code> maior, <code>&lt;</code> menor</li><li><code>&gt;=</code> maior ou igual, <code>&lt;=</code> menor ou igual</li><li><code>==</code> igual (dois sinais!), <code>!=</code> diferente</li></ul>
+<p>E quando há mais de dois caminhos, entra o <strong>senão se</strong>: o programa testa as condições de cima para baixo e para na primeira verdadeira.</p>`,
+    py: `nota = 7
+
+if nota >= 6:
+    print("aprovada")
+elif nota >= 4:
+    print("recuperação")
+else:
+    print("reprovada")`,
+    cs: `int nota = 7;
+
+if (nota >= 6)
+{
+    Console.WriteLine("aprovada");
+}
+else if (nota >= 4)
+{
+    Console.WriteLine("recuperação");
+}
+else
+{
+    Console.WriteLine("reprovada");
+}`,
+    diferencas: [['Python', 'usa <code>:</code> no fim da linha e a <strong>indentação</strong> (4 espaços) marca o que está dentro do if; <code>elif</code>.'], ['C#', 'usa <code>( )</code> em volta da condição e <code>{ }</code> para marcar o bloco; <code>else if</code>; toda instrução termina em <code>;</code>.']],
+    erros: [['=', 'usar <code>=</code> (guardar valor) no lugar de <code>==</code> (comparar).'], [':', 'esquecer os dois-pontos no fim do <code>if</code> em Python.'], ['⇥', 'indentação errada: em Python, a linha fora do recuo fica fora do if.'], ['↕', 'ordem das condições: testar <code>nota >= 4</code> antes de <code>nota >= 6</code> faz o 7 cair em "recuperação".']],
+    exercicios: [
+      { tipo: 'prever', titulo: 'Prever a saída', enunciado: 'O que este código mostra na tela?', codigo: `idade = 17\nif idade >= 18:\n    print("pode votar")\nelse:\n    print("ainda não")`, opcoes: ['pode votar', 'ainda não', 'nada aparece', 'dá erro'], certa: 1, porque: '17 não é maior nem igual a 18, então a condição é falsa e o programa vai para o else.' },
+      { tipo: 'lacuna', titulo: 'Completar a lacuna', enunciado: 'Complete para mostrar "aprovada" com nota 6 ou mais.', codigo: `nota = 7\nif nota [[1]] 6:\n    print("aprovada")`, respostas: [['>=']], porque: '"6 ou mais" é maior ou igual: <code>&gt;=</code>. Com só <code>&gt;</code>, a nota 6 ficaria de fora.' },
+      { tipo: 'erro', titulo: 'Localizar o erro', enunciado: 'Este código não roda. Toque na linha com o erro.', codigo: `temperatura = 30\nif temperatura > 25\n    print("calor")\nelse:\n    print("agradável")`, certa: 1, porque: 'Falta o <code>:</code> no fim do <code>if temperatura > 25</code>. Python mostraria <code>SyntaxError: expected \':\'</code>.' },
+      { tipo: 'ordenar', titulo: 'Ordenar as linhas', enunciado: 'Monte o programa que diz se o número é par ou ímpar.', linhas: ['numero = 4', 'if numero % 2 == 0:', '    print("par")', 'else:', '    print("ímpar")'], porque: 'Primeiro o valor, depois a condição, o que acontece se for verdadeira, o else e o que acontece se for falsa. <code>%</code> é o resto da divisão: resto 0 por 2 é par.' },
+      { tipo: 'traduzir', titulo: 'Traduzir C# → Python', enunciado: 'Qual é o mesmo código em Python?', codigo: `if (saldo < 0)\n{\n    Console.WriteLine("negativo");\n}`, linguagem: 'cs', opcoes: ['if saldo < 0:\n    print("negativo")', 'if (saldo < 0)\n{\n    print("negativo")\n}', 'if saldo < 0\n    print("negativo")', 'if saldo < 0:\nprint("negativo")'], certa: 0, porque: 'Em Python, sem parênteses nem chaves: <code>:</code> no fim e o bloco recuado. A opção 3 esquece o <code>:</code> e a 4 esquece o recuo.' },
+      { tipo: 'codigo', titulo: 'Escrever do zero', enunciado: 'Escreva a função <code>situacao(nota)</code>: devolve "aprovada" com 6 ou mais, "recuperação" com 4 ou mais e "reprovada" abaixo disso.', inicial: `def situacao(nota):\n    \n\n\nprint(situacao(7))`, testes: [['situacao(8)', 'aprovada'], ['situacao(6)', 'aprovada'], ['situacao(5)', 'recuperação'], ['situacao(4)', 'recuperação'], ['situacao(2)', 'reprovada']], dicas: ['São três caminhos: use <code>if</code>, <code>elif</code> e <code>else</code>.', 'Teste a condição mais alta primeiro: <code>if nota >= 6:</code>. Dentro da função, use <code>return</code>, não <code>print</code>.', `<pre>def situacao(nota):\n    if nota >= 6:\n        return "aprovada"\n    elif nota >= 4:\n        return "recuperação"\n    else:\n        return "reprovada"</pre>`] },
+    ],
+  },
+};
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// PROGRESSO
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+const CHAVE = 'arcano-prototipo';
+const hoje = () => new Date().toISOString().slice(0, 10);
+let P = { versao: 1, xp: 0, sequencia: 0, ultimoDia: null, feitas: {}, revisar: [], treino: 'nome = "Arcano"\nprint(f"Olá, {nome} ⋆˚✮")\n' };
+try { const s = JSON.parse(localStorage.getItem(CHAVE) || 'null'); if (s && s.versao === 1) P = Object.assign(P, s); } catch (e) {}
+function salvar() { try { localStorage.setItem(CHAVE, JSON.stringify(P)); } catch (e) {} }
+function marcarDia() {
+  const d = hoje();
+  if (P.ultimoDia === d) return;
+  const ontem = new Date(Date.now() - 864e5).toISOString().slice(0, 10);
+  P.sequencia = P.ultimoDia === ontem ? P.sequencia + 1 : 1;
+  P.ultimoDia = d;
+}
+function ganharXp(n) { P.xp += n; marcarDia(); salvar(); }
+function exportar() {
+  const blob = new Blob([JSON.stringify(Object.assign({ exportadoEm: new Date().toISOString() }, P), null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `arcano-progresso-${hoje()}.json`;
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+}
+document.getElementById('arquivo-importar').onchange = async (e) => {
+  const f = e.target.files[0];
+  if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.versao !== 1 || typeof d.xp !== 'number') throw new Error();
+    delete d.exportadoEm;
+    P = Object.assign(P, d);
+    salvar();
+    avisar('Progresso importado ⋆˚✮');
+    ir('progresso');
+  } catch (er) { avisar('Arquivo não reconhecido'); }
+  e.target.value = '';
+};
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// PYTHON NO NAVEGADOR
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+const PYODIDE = 'https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';
+let py = null, pyPromessa = null;
+function carregarPython() {
+  if (py) return Promise.resolve(py);
+  if (!pyPromessa) {
+    pyPromessa = new Promise((ok, falha) => {
+      const s = document.createElement('script');
+      s.src = PYODIDE + 'pyodide.js';
+      s.onload = async () => { try { py = await loadPyodide({ indexURL: PYODIDE }); ok(py); } catch (e) { pyPromessa = null; falha(e); } };
+      s.onerror = () => { pyPromessa = null; falha(new Error('sem conexão para baixar o Python')); };
+      document.head.appendChild(s);
+    });
+  }
+  return pyPromessa;
+}
+const TRADUCOES = [
+  [/^SyntaxError: expected ':'/, 'Falta o ":" no fim da linha.'],
+  [/^IndentationError/, 'Recuo (indentação) errado: confira os 4 espaços dentro do bloco.'],
+  [/^NameError: name '(.+)' is not defined/, 'O nome "$1" não existe: erro de digitação ou variável não criada antes.'],
+  [/^TypeError/, 'Tipo errado: talvez misturando texto e número.'],
+  [/^ZeroDivisionError/, 'Divisão por zero.'],
+  [/^SyntaxError/, 'Erro de escrita (sintaxe): confira parênteses, aspas e dois-pontos.'],
+];
+function explicarErro(msg) {
+  const linhas = String(msg).trim().split('\n');
+  const ultima = linhas[linhas.length - 1];
+  const onde = [...msg.matchAll(/line (\d+)/g)].pop();
+  const dica = TRADUCOES.find(([r]) => r.test(ultima));
+  return `${ultima}${onde ? ` (linha ${onde[1]})` : ''}${dica ? `\n→ ${ultima.replace(dica[0], dica[1])}` : ''}`;
+}
+async function rodarPython(codigo, testes) {
+  const p = await carregarPython();
+  let saida = '';
+  p.setStdout({ batched: (t) => { saida += t + '\n'; } });
+  p.setStderr({ batched: (t) => { saida += t + '\n'; } });
+  const ns = p.globals.get('dict')();
+  const r = { saida: '', erro: null, testes: [] };
+  try {
+    await p.runPythonAsync(codigo, { globals: ns });
+    for (const [expr, esperado] of testes || []) {
+      try {
+        const v = p.runPython(`repr(${expr}) if not isinstance(${expr}, str) else ${expr}`, { globals: ns });
+        r.testes.push({ expr, esperado, obtido: String(v), ok: String(v) === esperado });
+      } catch (e) { r.testes.push({ expr, esperado, obtido: explicarErro(e.message).split('\n')[0], ok: false }); }
+    }
+  } catch (e) { r.erro = explicarErro(e.message); }
+  ns.destroy();
+  r.saida = saida;
+  return r;
+}
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// TELAS
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const ABAS = [['inicio', '✦', 'Início'], ['trilha', '☾', 'Trilha'], ['treino', '⌨', 'Treino'], ['dicas', '✎', 'Dicas'], ['progresso', '✧', 'Progresso']];
+const DICAS_SIMBOLOS = [
+  ['>=', 'maior ou igual', 'dois sinais: <kbd>Shift</kbd>+<kbd>.</kbd> e depois <kbd>=</kbd>'],
+  ['<=', 'menor ou igual', '<kbd>Shift</kbd>+<kbd>,</kbd> e depois <kbd>=</kbd>'],
+  ['==', 'igual (comparar)', 'duas vezes <kbd>=</kbd>; um só <kbd>=</kbd> guarda valor'],
+  ['!=', 'diferente', '<kbd>Shift</kbd>+<kbd>1</kbd> e depois <kbd>=</kbd>'],
+  [':', 'fim do if, for, def', '<kbd>Shift</kbd>+<kbd>;</kbd>'],
+  ['%', 'resto da divisão', '<kbd>Shift</kbd>+<kbd>5</kbd>'],
+  ['#', 'comentário em Python', '<kbd>Shift</kbd>+<kbd>3</kbd>'],
+  ['[ ]', 'listas', '<kbd>[</kbd> e <kbd>]</kbd>, à direita do <kbd>P</kbd> e do <kbd>Ç</kbd>'],
+  ['{ }', 'blocos em C#', '<kbd>Shift</kbd>+<kbd>[</kbd> e <kbd>Shift</kbd>+<kbd>]</kbd>'],
+];
+let aba = 'inicio', parte = 'logica', L = null;
+
+function avisar(t) { const a = $('aviso'); a.textContent = t; a.hidden = false; clearTimeout(avisar.t); avisar.t = setTimeout(() => { a.hidden = true; }, 2200); }
+function moldura(titulo, sub, voltar) {
+  $('topo').innerHTML = `${voltar ? `<button class="voltar" data-ir="${voltar}" aria-label="Voltar">←</button>` : ''}<div class="marca">${titulo}${sub ? `<small>${sub}</small>` : ''}</div><div class="chama" title="Dias seguidos">🔥 ${P.sequencia}</div>`;
+  const naLicao = !!voltar && voltar !== 'inicio';
+  $('abas').hidden = naLicao;
+  $('barra-acao').hidden = !naLicao;
+  $('abas-lista').innerHTML = ABAS.map(([id, ic, nome]) => `<button class="aba ${id === aba ? 'on' : ''}" data-ir="${id}"><span>${ic}</span><span>${nome}</span></button>`).join('');
+}
+function ir(destino) { aba = destino; L = null; window.scrollTo(0, 0); ({ inicio: telaInicio, trilha: telaTrilha, treino: telaTreino, dicas: telaDicas, progresso: telaProgresso })[destino](); }
+
+function telaDicas() {
+  moldura('Dicas', 'símbolos, teclado e atalhos');
+  $('tela').innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:8px"><span class="rotulo">Símbolos e como digitar</span>
+      <p class="suave" style="font-size:14px">No teclado do PC (padrão brasileiro). No celular, use a barra de símbolos do editor e das lacunas.</p>
+      <div class="tabela-dicas">${DICAS_SIMBOLOS.map(([s, nome, como]) => `<div><code>${esc(s)}</code><span>${nome}<small>${como}</small></span></div>`).join('')}</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px"><span class="rotulo">No editor</span>
+      <div class="tabela-dicas">
+        <div><code>⌃↵</code><span>rodar o código<small><kbd>Ctrl</kbd>+<kbd>Enter</kbd></small></span></div>
+        <div><code>⇥</code><span>recuo de 4 espaços<small><kbd>Tab</kbd> ou o botão ⇥ da barra</small></span></div>
+        <div><code>↵</code><span>linha nova já recuada<small>depois de uma linha que termina em <code>:</code>, o recuo entra sozinho</small></span></div>
+        <div><code>≥</code><span>símbolos de matemática<small><code>≥</code>, <code>≤</code> e <code>≠</code> digitados viram <code>&gt;=</code>, <code>&lt;=</code> e <code>!=</code></small></span></div>
+      </div>
+    </div>`;
+}
+
+function telaInicio() {
+  moldura('Arcano', '⋆˚✮ lógica · python · c#');
+  const total = TRILHA.reduce((n, t) => n + t.niveis.reduce((m, nv) => m + nv.itens.length, 0), 0);
+  const feitas = Object.keys(P.feitas).length;
+  const proxima = PRONTAS.find((id) => !P.feitas[id]) || PRONTAS[0];
+  $('tela').innerHTML = `
+    <div class="hero">
+      <span class="rotulo">Continuar</span>
+      <h2>${esc(LICOES[proxima].titulo)}</h2>
+      <p class="suave">Lógica · Básico · 6 exercícios, 1 com código de verdade</p>
+      <div class="trilho"><i style="width:${Math.round(feitas / total * 100)}%"></i></div>
+      <button class="btn cheio" data-licao="${proxima}">${P.feitas[proxima] ? 'Refazer' : 'Começar'} ⋆˚✮</button>
+    </div>
+    <div class="numeros">
+      <div class="num"><b>${P.sequencia}</b><span>dias seguidos</span></div>
+      <div class="num"><b>${P.xp}</b><span>pontos de XP</span></div>
+      <div class="num"><b>${P.revisar.length}</b><span>para revisar</span></div>
+    </div>
+    <div class="cartao desafio">
+      <span class="rotulo">✦ Desafio do dia</span>
+      <p>Escreva um programa que receba uma temperatura e mostre "frio" abaixo de 15, "agradável" até 25 e "calor" acima disso.</p>
+      <button class="btn fantasma peq" data-ir="treino" data-desafio="1">Abrir no Treino</button>
+    </div>
+    ${P.revisar.length ? `<div class="cartao"><span class="rotulo">↻ Revisão</span><p>${P.revisar.length} exercício(s) errado(s) voltam para você treinar de novo.</p><button class="btn fantasma peq" data-licao="condicionais">Revisar agora</button></div>` : ''}`;
+}
+
+function telaTrilha() {
+  moldura('Trilha', 'do básico ao avançado');
+  const t = TRILHA.find((x) => x.id === parte);
+  let n = 0;
+  $('tela').innerHTML = `
+    <div class="seg">${TRILHA.map((x) => `<button class="${x.id === parte ? 'on' : ''}" data-parte="${x.id}">${x.nome}</button>`).join('')}</div>
+    <p class="suave">${esc(t.desc)}</p>
+    ${t.niveis.map((nv) => `<div style="display:flex;flex-direction:column;gap:8px"><span class="rotulo">${nv.nome}</span><div class="lista">${nv.itens.map(([id, nome]) => {
+      n++;
+      const pronta = id && PRONTAS.includes(id), feita = id && P.feitas[id];
+      return `<button class="linha-l ${feita ? 'feita' : pronta ? 'pronta' : ''}" ${pronta ? `data-licao="${id}"` : 'disabled'}><span class="bola">${feita ? '✓' : n}</span><span class="t">${esc(nome)}<small>${feita ? `feita · ${P.feitas[id]}%` : pronta ? 'disponível no protótipo' : 'em breve'}</small></span>${pronta ? '<span class="suave">›</span>' : ''}</button>`;
+    }).join('')}</div></div>`).join('')}`;
+}
+
+const TECLAS = [['>=', '>='], ['<=', '<='], ['==', '=='], ['!=', '!='], ['>', '>'], ['<', '<'], ['=', '='], [':', ':'], ['( )', '()'], ['" "', '""'], ['[ ]', '[]'], ['{ }', '{}'], ['%', '%'], ['#', '#'], ['_', '_'], ['⇥', '    ']];
+function teclasHtml(solta, lista) {
+  return `<div class="teclas ${solta ? 'solta' : ''}" aria-label="Símbolos">${(lista || TECLAS).map(([rot, txt]) => `<button type="button" data-tecla="${esc(txt)}" aria-label="Inserir ${esc(rot)}">${esc(rot)}</button>`).join('')}</div>`;
+}
+const SIMBOLOS = [[/≥/g, '>='], [/≤/g, '<='], [/≠/g, '!='], [/[“”]/g, '"'], [/[‘’]/g, "'"]];
+const normalizar = (t) => SIMBOLOS.reduce((s, [r, v]) => s.replace(r, v), t);
+let ultimoCampo = null;
+document.addEventListener('focusin', (e) => { if (e.target.matches('textarea, .lacuna')) ultimoCampo = e.target; });
+document.addEventListener('mousedown', (e) => { if (e.target.closest('[data-tecla]')) e.preventDefault(); });
+function inserirTecla(txt) {
+  const campo = ultimoCampo && document.body.contains(ultimoCampo) ? ultimoCampo : document.querySelector('#tela textarea, #tela .lacuna');
+  if (!campo || campo.disabled) return;
+  const par = txt.length === 2 && '()""[]{}'.includes(txt);
+  campo.focus();
+  campo.setRangeText(txt, campo.selectionStart, campo.selectionEnd, 'end');
+  if (par) campo.selectionStart = campo.selectionEnd = campo.selectionEnd - 1;
+  campo.dispatchEvent(new Event('input'));
+}
+
+function editorHtml(id, codigo, botoes) {
+  return `<div class="editor"><div class="barra-ed"><span>Python</span><span class="esp"></span>${botoes}</div>${teclasHtml(false)}<textarea id="${id}" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Editor de código Python">${esc(codigo)}</textarea><div class="console" id="${id}-saida" aria-live="polite"></div></div>`;
+}
+function ligarEditor(id) {
+  const ta = $(id);
+  ta.addEventListener('keydown', (e) => {
+    if (e.key === 'Tab') { e.preventDefault(); ta.setRangeText('    ', ta.selectionStart, ta.selectionEnd, 'end'); }
+    if (e.key === 'Enter') {
+      const ini = ta.value.lastIndexOf('\n', ta.selectionStart - 1) + 1;
+      const linha = ta.value.slice(ini, ta.selectionStart);
+      let recuo = linha.match(/^ */)[0];
+      if (/:\s*$/.test(linha)) recuo += '    ';
+      e.preventDefault();
+      ta.setRangeText('\n' + recuo, ta.selectionStart, ta.selectionEnd, 'end');
+    }
+    if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { const b = document.querySelector(`[data-rodar="${id}"]`); if (b) b.click(); }
+  });
+}
+async function executar(id, testes) {
+  const caixa = $(id + '-saida');
+  caixa.innerHTML = `<span class="carregando">${py ? 'Rodando…' : 'Preparando o Python (só na primeira vez)…'}</span>`;
+  try {
+    const r = await rodarPython(normalizar($(id).value), testes);
+    caixa.innerHTML = esc(r.saida) + (r.erro ? `<span class="er">${esc(r.erro)}</span>` : '');
+    return r;
+  } catch (e) { caixa.innerHTML = `<span class="er">${esc(e.message)}</span>`; return null; }
+}
+
+function telaTreino(desafio) {
+  moldura('Treino', 'escreva e rode à vontade');
+  if (desafio) P.treino = 'temperatura = 20\n\n';
+  $('tela').innerHTML = `
+    <p class="suave">Espaço livre para testar código. <strong>Ctrl+Enter</strong> roda. O que estiver aqui fica salvo.</p>
+    ${editorHtml('ed-treino', P.treino, '<button class="btn peq" data-rodar="ed-treino">▶ Rodar</button>')}
+    <div class="cartao"><span class="rotulo">C#</span><p class="suave">No protótipo, só Python roda aqui. O C# depende do teste do compilador no navegador.</p></div>`;
+  ligarEditor('ed-treino');
+  $('ed-treino').addEventListener('input', (e) => { P.treino = e.target.value; salvar(); });
+}
+
+function telaProgresso() {
+  moldura('Progresso', 'seu, para levar para onde quiser');
+  $('tela').innerHTML = `
+    <div class="numeros">
+      <div class="num"><b>${P.xp}</b><span>XP</span></div>
+      <div class="num"><b>${P.sequencia}</b><span>dias seguidos</span></div>
+      <div class="num"><b>${Object.keys(P.feitas).length}</b><span>lições feitas</span></div>
+    </div>
+    <div class="cartao">
+      <span class="rotulo">Por parte</span>
+      ${TRILHA.map((t) => { const ids = t.niveis.flatMap((nv) => nv.itens.map((i) => i[0])).filter(Boolean); const tot = t.niveis.reduce((m, nv) => m + nv.itens.length, 0); const f = ids.filter((i) => P.feitas[i]).length; return `<div class="barra-prog"><div class="top"><span>${t.nome}</span><span class="suave">${f}/${tot}</span></div><div class="trilho"><i style="width:${f / tot * 100}%"></i></div></div>`; }).join('')}
+    </div>
+    <div class="cartao">
+      <span class="rotulo">Levar o progresso</span>
+      <p class="suave">Um arquivo com tudo: XP, sequência, lições, erros para revisar e o código do Treino. Abre em qualquer aparelho com o Arcano.</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn peq" data-exportar>⤓ Exportar</button><button class="btn fantasma peq" data-importar>⤒ Importar</button></div>
+    </div>`;
+}
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// LIÇÃO
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+const PASSOS = ['Ideia', 'Lado a lado', 'Prática'];
+function abrirLicao(id) {
+  const revisao = !!P.feitas[id] && P.revisar.some((x) => x.startsWith(id + ':'));
+  const lic = LICOES[id];
+  const ordem = revisao ? lic.exercicios.map((_, i) => i).filter((i) => P.revisar.includes(id + ':' + i)) : lic.exercicios.map((_, i) => i);
+  L = { id, lic, passo: revisao ? 2 : 0, ordem, atual: 0, resultados: [], respondido: false, revisao, dicas: 0, montagem: [] };
+  aba = 'trilha';
+  desenharLicao();
+}
+function desenharLicao() {
+  window.scrollTo(0, 0);
+  moldura(esc(L.lic.titulo), L.revisao ? 'revisão dos erros' : 'Lógica · Básico', 'trilha');
+  const cab = `<div class="passos">${PASSOS.map((p, i) => `<div class="passo ${i === L.passo ? 'on' : i < L.passo ? 'visto' : ''}"><i></i>${p}</div>`).join('')}</div>`;
+  if (L.passo === 0) {
+    $('tela').innerHTML = cab + `<div class="texto">${L.lic.ideia}</div>`;
+    $('acoes').innerHTML = `<button class="btn" data-passo="1">Ver no código →</button>`;
+  } else if (L.passo === 1) {
+    $('tela').innerHTML = cab + `
+      <div class="duo">
+        <div class="quadro py"><div class="ling"><span>Python</span></div><pre>${esc(L.lic.py)}</pre></div>
+        <div class="quadro cs"><div class="ling"><span>C#</span></div><pre>${esc(L.lic.cs)}</pre></div>
+      </div>
+      <div class="texto"><p class="suave">A mesma lógica nas duas. O que muda é só a escrita:</p><ul>${L.lic.diferencas.map(([l, t]) => `<li><strong>${l}:</strong> ${t}</li>`).join('')}</ul></div>
+      <div class="erros-comuns"><span class="rotulo">Erros comuns</span>${L.lic.erros.map(([s, t]) => `<div><b>${esc(s)}</b><span>${t}</span></div>`).join('')}</div>`;
+    $('acoes').innerHTML = `<button class="btn fantasma" data-passo="0">← Ideia</button><button class="btn" data-passo="2">Praticar →</button>`;
+  } else if (L.atual >= L.ordem.length) {
+    desenharFinal(cab);
+  } else {
+    desenharExercicio(cab);
+  }
+}
+
+function desenharExercicio(cab) {
+  const i = L.ordem[L.atual], ex = L.lic.exercicios[i];
+  const pontos = `<div class="pontos">${L.ordem.map((_, k) => `<i class="${k < L.resultados.length ? (L.resultados[k] ? 'ok' : 'mal') : k === L.atual ? 'agora' : ''}"></i>`).join('')}</div>`;
+  let corpo = '';
+  if (ex.tipo === 'prever' || ex.tipo === 'traduzir') {
+    corpo = `<div class="quadro ${ex.linguagem === 'cs' ? 'cs' : 'py'}"><div class="ling"><span>${ex.linguagem === 'cs' ? 'C#' : 'Python'}</span></div><pre>${esc(ex.codigo)}</pre></div>
+      <div class="opcoes">${ex.opcoes.map((o, k) => `<button class="op" data-op="${k}"><b>${'ABCD'[k]}</b>${ex.tipo === 'traduzir' ? `<pre>${esc(o)}</pre>` : `<span>${esc(o)}</span>`}</button>`).join('')}</div>`;
+  } else if (ex.tipo === 'lacuna') {
+    corpo = `<div class="quadro py"><div class="ling"><span>Python</span></div><pre>${esc(ex.codigo).replace(/\[\[(\d)\]\]/g, (_, n) => `<input class="lacuna" data-lacuna="${n - 1}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Lacuna ${n}">`)}</pre></div>
+      ${teclasHtml(true, TECLAS.slice(0, 7))}`;
+  } else if (ex.tipo === 'erro') {
+    corpo = `<div class="cod-linhas">${ex.codigo.split('\n').map((l, k) => `<button class="cod-linha" data-linha="${k}"><span class="n">${k + 1}</span>${esc(l)}</button>`).join('')}</div>`;
+  } else if (ex.tipo === 'ordenar') {
+    if (!L.embaralhadas) { L.embaralhadas = ex.linhas.map((_, k) => k).sort(() => Math.random() - .5); if (L.embaralhadas.every((v, k) => v === k)) L.embaralhadas.reverse(); }
+    corpo = `<div class="montagem" id="montagem">${L.montagem.map((k, pos) => `<button class="peca" data-tirar="${pos}">${esc(ex.linhas[k])}</button>`).join('')}</div>
+      <div class="cod-linhas">${L.embaralhadas.map((k) => `<button class="cod-linha ${L.montagem.includes(k) ? 'usada' : ''}" data-peca="${k}" ${L.montagem.includes(k) ? 'disabled' : ''}>${esc(ex.linhas[k])}</button>`).join('')}</div>`;
+  } else if (ex.tipo === 'codigo') {
+    corpo = editorHtml('ed-ex', L.codigo ?? ex.inicial, '<button class="btn fantasma peq" data-rodar="ed-ex">▶ Rodar</button><button class="btn peq" data-testar>✓ Testar</button>') +
+      `<div class="testes" id="testes"></div>
+       <div class="dicas">${ex.dicas.slice(0, L.dicas).map((d, k) => `<div class="dica"><strong>${k === ex.dicas.length - 1 ? 'Resposta' : 'Dica ' + (k + 1)}:</strong> ${d}</div>`).join('')}</div>`;
+  }
+  $('tela').innerHTML = cab + `<div class="ex">${pontos}<div class="tipo">✦ ${ex.titulo}</div><div class="enunciado">${ex.enunciado}</div>${corpo}<div id="retorno"></div></div>`;
+  if (ex.tipo === 'codigo') { ligarEditor('ed-ex'); $('ed-ex').addEventListener('input', (e) => { L.codigo = e.target.value; }); }
+  const acaoPrincipal = L.respondido
+    ? `<button class="btn" data-proximo>${L.atual + 1 < L.ordem.length ? 'Próximo →' : 'Ver resultado'}</button>`
+    : ex.tipo === 'lacuna' || ex.tipo === 'ordenar' ? `<button class="btn" data-conferir>Conferir</button>`
+    : ex.tipo === 'codigo' ? `<button class="btn fantasma" data-dica ${L.dicas >= ex.dicas.length ? 'disabled' : ''}>${L.dicas === ex.dicas.length - 1 ? 'Ver resposta' : 'Pedir dica'}</button><button class="btn fantasma" data-pular>Pular</button>`
+    : `<span class="suave" style="align-self:center;font-size:14px">Escolha uma opção</span>`;
+  $('acoes').innerHTML = acaoPrincipal;
+}
+
+function responder(acertou, explicacao) {
+  const i = L.ordem[L.atual], chave = L.id + ':' + i;
+  L.resultados.push(acertou);
+  L.respondido = true;
+  if (acertou) { P.revisar = P.revisar.filter((x) => x !== chave); ganharXp(10); }
+  else if (!P.revisar.includes(chave)) { P.revisar.push(chave); salvar(); }
+  $('retorno').innerHTML = `<div class="retorno ${acertou ? 'ok' : 'mal'}"><strong>${acertou ? 'Isso! +10 XP' : 'Ainda não.'}</strong> ${explicacao}</div>`;
+  const ex = L.lic.exercicios[i];
+  $('acoes').innerHTML = `<button class="btn" data-proximo>${L.atual + 1 < L.ordem.length ? 'Próximo →' : 'Ver resultado'}</button>`;
+  if (ex.tipo !== 'codigo') document.querySelectorAll('#tela .op, #tela .cod-linha, #tela .lacuna').forEach((b) => { b.disabled = true; });
+}
+
+function desenharFinal(cab) {
+  const certas = L.resultados.filter(Boolean).length, nota = Math.round(certas / L.resultados.length * 100);
+  if (!L.registrado) {
+    L.registrado = true;
+    if (nota >= 70) { P.feitas[L.id] = Math.max(nota, P.feitas[L.id] || 0); ganharXp(30); } else salvar();
+  }
+  $('tela').innerHTML = cab + `<div class="ex final"><div class="grande">${nota}%</div><p>${certas} de ${L.resultados.length} certas${nota >= 70 ? ' · <span class="xp-ganho">lição concluída, +30 XP</span>' : ''}</p><p class="suave">${nota >= 70 ? (P.revisar.length ? 'Os erros voltam na revisão, para fixar.' : 'Tudo certo. ⋆˚✮') : 'Com 70% a lição fica concluída. Os erros voltam na revisão.'}</p></div>`;
+  $('acoes').innerHTML = `<button class="btn fantasma" data-licao="${L.id}">Refazer</button><button class="btn" data-ir="inicio">Concluir</button>`;
+}
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// CLIQUES
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+document.addEventListener('click', async (e) => {
+  const el = e.target.closest('button');
+  if (!el || el.disabled) return;
+  const d = el.dataset;
+  if (d.ir) { if (d.desafio) { aba = 'treino'; L = null; telaTreino(true); } else ir(d.ir); return; }
+  if (d.parte) { parte = d.parte; telaTrilha(); return; }
+  if (d.licao) { abrirLicao(d.licao); return; }
+  if (d.exportar !== undefined) { exportar(); return; }
+  if (d.importar !== undefined) { $('arquivo-importar').click(); return; }
+  if (d.tecla !== undefined) { inserirTecla(d.tecla); return; }
+  if (d.rodar) { el.disabled = true; await executar(d.rodar); el.disabled = false; return; }
+  if (!L) return;
+  const ex = L.lic.exercicios[L.ordem[L.atual]];
+  if (d.passo) { L.passo = +d.passo; desenharLicao(); return; }
+  if (d.proximo !== undefined) { L.atual++; L.respondido = false; L.dicas = 0; L.codigo = undefined; L.montagem = []; L.embaralhadas = null; desenharLicao(); return; }
+  if (d.op !== undefined && !L.respondido) {
+    const k = +d.op;
+    document.querySelectorAll('#tela .op').forEach((b, j) => b.classList.add(j === ex.certa ? 'ok' : j === k ? 'mal' : 'apagada'));
+    responder(k === ex.certa, ex.porque);
+    return;
+  }
+  if (d.linha !== undefined && !L.respondido) {
+    const k = +d.linha;
+    document.querySelectorAll('#tela .cod-linha').forEach((b, j) => { if (j === ex.certa) b.classList.add('ok'); else if (j === k) b.classList.add('mal'); });
+    responder(k === ex.certa, ex.porque);
+    return;
+  }
+  if (d.peca !== undefined && !L.respondido) { L.montagem.push(+d.peca); desenharExercicio(document.querySelector('.passos').outerHTML); return; }
+  if (d.tirar !== undefined && !L.respondido) { L.montagem.splice(+d.tirar, 1); desenharExercicio(document.querySelector('.passos').outerHTML); return; }
+  if (d.conferir !== undefined && !L.respondido) {
+    if (ex.tipo === 'lacuna') {
+      const campos = [...document.querySelectorAll('[data-lacuna]')];
+      const certo = (c) => ex.respostas[+c.dataset.lacuna].includes(normalizar(c.value).replace(/\s+/g, ''));
+      const ok = campos.every(certo);
+      campos.forEach((c) => { c.style.borderColor = certo(c) ? 'var(--ok)' : 'var(--erro)'; });
+      responder(ok, ex.porque);
+    } else {
+      if (L.montagem.length < ex.linhas.length) { avisar('Use todas as linhas'); return; }
+      responder(L.montagem.every((v, k) => v === k), ex.porque);
+    }
+    return;
+  }
+  if (d.dica !== undefined) { L.dicas++; desenharExercicio(document.querySelector('.passos').outerHTML); return; }
+  if (d.pular !== undefined) { responder(false, 'Sem problema: este volta na revisão.'); return; }
+  if (d.testar !== undefined && !L.respondido) {
+    el.disabled = true;
+    const r = await executar('ed-ex', ex.testes);
+    el.disabled = false;
+    if (!r) return;
+    if (r.erro) { $('testes').innerHTML = ''; return; }
+    $('testes').innerHTML = r.testes.map((t) => `<div class="teste ${t.ok ? 'ok' : 'mal'}"><span>${t.ok ? '✓' : '✗'}</span><span><code>${esc(t.expr)}</code> → esperado "${esc(t.esperado)}"${t.ok ? '' : `, veio ${esc(t.obtido)}`}</span></div>`).join('');
+    if (r.testes.every((t) => t.ok)) responder(L.dicas < ex.dicas.length, L.dicas < ex.dicas.length ? 'Todos os testes passaram.' : 'Os testes passaram, mas com a resposta aberta este volta na revisão.');
+    return;
+  }
+});
+
+marcarDia();
+salvar();
+ir('inicio');
+
+if (location.hash === '#autoteste') { const s = document.createElement('script'); s.src = 'autoteste.js'; document.body.appendChild(s); }
+</script>
+</body>
+</html>

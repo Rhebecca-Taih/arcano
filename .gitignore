@@ -1,0 +1,10 @@
+bin/
+obj/
+publicado/
+public/csharp/
+dist/
+node_modules/
+*.user
+.vs/
+.env
+.wrangler/

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Arcano · C#</title>
+<base href="/csharp/">
+<link rel="preload" id="webassembly">
+<script type="importmap"></script>
+</head>
+<body>
+<script src="_framework/blazor.webassembly#[.{fingerprint}].js" autostart="false"></script>
+<script>
+const fila = [];
+let pronto = false;
+async function atender(msg) {
+  try {
+    const r = await DotNet.invokeMethodAsync('ArcanoCSharp', msg.acao === 'aquecer' ? 'Aquecer' : 'Rodar', ...(msg.acao === 'aquecer' ? [] : [msg.codigo, msg.entrada || '']));
+    parent.postMessage({ arcano: 'csharp', id: msg.id, resultado: r }, location.origin);
+  } catch (e) {
+    parent.postMessage({ arcano: 'csharp', id: msg.id, falha: String(e && e.message || e) }, location.origin);
+  }
+}
+window.addEventListener('message', (e) => {
+  if (e.origin !== location.origin || !e.data || e.data.arcano !== 'csharp-pedido') return;
+  if (pronto) atender(e.data); else fila.push(e.data);
+});
+window.dotnetPronto = () => {
+  setTimeout(() => {
+    pronto = true;
+    parent.postMessage({ arcano: 'csharp', pronto: true }, location.origin);
+    fila.splice(0).forEach(atender);
+  }, 0);
+};
+Blazor.start().catch((e) => parent.postMessage({ arcano: 'csharp', falhaCarga: String(e && e.message || e) }, location.origin));
+</script>
+</body>
+</html>
