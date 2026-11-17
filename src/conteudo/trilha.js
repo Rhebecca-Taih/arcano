@@ -1,33 +1,23 @@
 import { LOGICA_BASICO } from './logica.js';
+import { LOGICA_INTERMEDIARIO, LOGICA_AVANCADO } from './logica-2.js';
+import { PYTHON_BASICO, PYTHON_INTERMEDIARIO, PYTHON_AVANCADO } from './python.js';
+import { CSHARP_BASICO, CSHARP_INTERMEDIARIO, CSHARP_AVANCADO } from './csharp.js';
 
-export const LICOES = Object.fromEntries(LOGICA_BASICO.map((l) => [l.id, { ...l, parte: 'logica', nivel: 'Básico' }]));
-
-export const TRILHA = [
-  {
-    id: 'logica', nome: 'Lógica', desc: 'A ideia primeiro; depois Python e C# lado a lado.',
-    niveis: [
-      { nome: 'Básico', itens: LOGICA_BASICO.map((l) => [l.id, l.titulo]) },
-      { nome: 'Intermediário', itens: [[null, 'Dicionários'], [null, 'Escopo de variáveis'], [null, 'Recursão'], [null, 'Busca e ordenação'], [null, 'Orientação a objetos'], [null, 'Exceções'], [null, 'Arquivos']] },
-      { nome: 'Avançado', itens: [[null, 'Complexidade (Big O)'], [null, 'Árvores e grafos'], [null, 'Assíncrono'], [null, 'APIs e JSON'], [null, 'SQL'], [null, 'Git']] },
-    ],
-  },
-  {
-    id: 'python', nome: 'Python', desc: 'Só Python, do print ao projeto.',
-    niveis: [
-      { nome: 'Básico', itens: [[null, 'print e input'], [null, 'f-strings'], [null, 'Listas, tuplas e sets'], [null, 'Dicionários'], [null, 'import']] },
-      { nome: 'Intermediário', itens: [[null, 'List comprehension'], [null, 'Arquivos, JSON e CSV'], [null, 'Classes'], [null, 'Datas'], [null, 'Regex']] },
-      { nome: 'Avançado', itens: [[null, 'Generators e decorators'], [null, 'asyncio'], [null, 'Testes'], [null, 'Consumir APIs'], [null, 'Automação']] },
-    ],
-  },
-  {
-    id: 'csharp', nome: 'C#', desc: 'Só C#, do console à Web API.',
-    niveis: [
-      { nome: 'Básico', itens: [[null, 'Estrutura de um projeto'], [null, 'Tipos e Console'], [null, 'if e switch'], [null, 'Arrays e List'], [null, 'Strings']] },
-      { nome: 'Intermediário', itens: [[null, 'Classes e propriedades'], [null, 'Herança e interfaces'], [null, 'LINQ'], [null, 'Exceções'], [null, 'Generics']] },
-      { nome: 'Avançado', itens: [[null, 'async/await'], [null, 'Entity Framework'], [null, 'Web API'], [null, 'Injeção de dependência'], [null, 'SOLID']] },
-    ],
-  },
+const NIVEIS = ['Básico', 'Intermediário', 'Avançado'];
+const PARTES = [
+  ['logica', 'Lógica', 'A ideia primeiro; depois Python e C# lado a lado.', [LOGICA_BASICO, LOGICA_INTERMEDIARIO, LOGICA_AVANCADO]],
+  ['python', 'Python', 'Só Python, do print ao projeto.', [PYTHON_BASICO, PYTHON_INTERMEDIARIO, PYTHON_AVANCADO]],
+  ['csharp', 'C#', 'Só C#, do console à Web API.', [CSHARP_BASICO, CSHARP_INTERMEDIARIO, CSHARP_AVANCADO]],
 ];
+const pronta = (l) => typeof l !== 'string';
 
-export const ORDEM = LOGICA_BASICO.map((l) => l.id);
+export const TRILHA = PARTES.map(([id, nome, desc, niveis]) => ({
+  id, nome, desc,
+  niveis: niveis.map((lista, k) => ({ nome: NIVEIS[k], itens: lista.map((l) => (pronta(l) ? [l.id, l.titulo] : [null, l])) })),
+}));
+
+export const LICOES = Object.fromEntries(PARTES.flatMap(([parte, nomeParte, , niveis]) => niveis.flatMap((lista, k) =>
+  lista.filter(pronta).map((l) => [l.id, { ...l, parte, nomeParte, nivel: NIVEIS[k] }]))));
+
+export const ORDEM = NIVEIS.flatMap((_, k) => PARTES.flatMap(([, , , niveis]) => niveis[k].filter(pronta).map((l) => l.id)));
 export const TOTAL_ITENS = TRILHA.reduce((n, t) => n + t.niveis.reduce((m, nv) => m + nv.itens.length, 0), 0);

@@ -1,23 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { LOGICA_BASICO } from '../src/conteudo/logica.js';
+import { LICOES, TRILHA } from '../src/conteudo/trilha.js';
 import { ERROS, explicarErro, linhaDoErro } from '../src/conteudo/erros.js';
 
 const python = (codigo) => spawnSync('python', ['-X', 'utf8', '-I', '-c', codigo], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
-const exercicios = LOGICA_BASICO.flatMap((l) => l.exercicios.map((ex, i) => ({ ...ex, onde: `${l.id}:${i}` })));
+const TODAS = Object.values(LICOES);
+const exercicios = TODAS.flatMap((l) => l.exercicios.map((ex, i) => ({ ...ex, onde: `${l.id}:${i}` })));
 const lista = (saida) => saida.replace(/\r/g, '').trim().split('\n').join(', ');
 
-test('toda lição tem ideia, analogia, Python, C# e pelo menos 6 exercícios', () => {
-  for (const l of LOGICA_BASICO) {
-    assert.ok(l.ideia && l.analogia && l.py && l.cs, l.id);
+test('toda lição tem ideia, analogia, código e pelo menos 6 exercícios', () => {
+  for (const l of TODAS) {
+    assert.ok(l.ideia && l.analogia && (l.py || l.cs) && l.diferencas && l.erros, l.id);
+    if (l.parte === 'logica') assert.ok(l.py && l.cs, `${l.id}: lição de Lógica precisa de Python e C#`);
+    if (l.parte === 'python') assert.ok(l.py && !l.cs, l.id);
+    if (l.parte === 'csharp') assert.ok(l.cs && !l.py, l.id);
+    for (const ex of l.exercicios) assert.ok(['python', 'csharp', 'sql', 'terminal', 'json'].includes(ex.linguagem) || (ex.tipo === 'conceito' && !ex.codigo), `${l.id}: linguagem ${ex.linguagem}`);
     assert.ok(l.exercicios.length >= 6, l.id);
     assert.ok(new Set(l.exercicios.map((e) => e.tipo)).size >= 4, `${l.id}: poucos tipos de exercício`);
   }
 });
 
+test('ids das lições são únicos e a trilha não repete nome no mesmo nível', () => {
+  const ids = TRILHA.flatMap((t) => t.niveis.flatMap((n) => n.itens.map(([id]) => id))).filter(Boolean);
+  assert.equal(new Set(ids).size, ids.length);
+});
+
 test('exemplos de Python das lições rodam sem erro', () => {
-  for (const l of LOGICA_BASICO) {
+  for (const l of TODAS.filter((x) => x.py && !x.pyIlustrativo)) {
     const r = python(l.py);
     assert.equal(r.status, 0, `${l.id}: ${r.stderr}`);
   }

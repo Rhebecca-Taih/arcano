@@ -3,7 +3,7 @@ import { TECLAS } from './conteudo/dicas.js';
 import { explicarErro } from './conteudo/erros.js';
 import { aoMudarEstado, estadoCsharp, estadoPython } from './executar/executar.js';
 
-export const NOME_LINGUAGEM = { python: 'Python', csharp: 'C#' };
+export const NOME_LINGUAGEM = { python: 'Python', csharp: 'C#', sql: 'SQL', terminal: 'Terminal', json: 'JSON' };
 
 export function Html({ como: Tag = 'div', html, ...resto }) {
   return <Tag {...resto} dangerouslySetInnerHTML={{ __html: html }} />;

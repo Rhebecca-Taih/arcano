@@ -143,7 +143,7 @@
     const salvo = JSON.parse(localStorage.getItem('arcano-progresso'));
     ok(salvo && salvo.xp >= 40 && Object.keys(salvo.revisao).length >= 2 && salvo.licoes.algoritmo, 'progresso gravado no aparelho (XP, revisão, lição)');
 
-    const { LOGICA_BASICO } = await import('/__conteudo.js');
+    const { LICOES } = await import('/__conteudo/trilha.js');
     const moldura = document.querySelector('iframe[title="C#"]');
     let n = 9000;
     const csharp = (codigo) => new Promise((resolver) => {
@@ -153,9 +153,11 @@
       moldura.contentWindow.postMessage({ arcano: 'csharp-pedido', id, codigo, entrada: '' }, location.origin);
     });
     const linhas = (s) => s.replace(/\r/g, '').trim().split('\n').join(', ');
-    for (const l of LOGICA_BASICO) {
-      const r = await csharp(l.cs);
-      ok(r.compilou && !r.excecao, `conteúdo C#: exemplo de ${l.id} compila e roda`);
+    for (const l of Object.values(LICOES)) {
+      if (l.cs && !l.csIlustrativo) {
+        const r = await csharp(l.cs);
+        ok(r.compilou && !r.excecao, `conteúdo C#: exemplo de ${l.id} compila e roda`);
+      }
       for (const [i, ex] of l.exercicios.entries()) {
         if (ex.linguagem !== 'csharp') continue;
         if (ex.tipo === 'codigo') {
@@ -163,19 +165,23 @@
           ok(s.compilou && linhas(s.saida) === linhas(ex.saida), `conteúdo C#: solução de ${l.id}:${i} dá "${linhas(ex.saida)}"`);
         } else if (ex.tipo === 'prever') {
           const s = await csharp(ex.codigo);
-          ok(s.compilou && linhas(s.saida) === ex.opcoes[ex.certa], `conteúdo C#: prever ${l.id}:${i} mostra "${ex.opcoes[ex.certa]}"`);
+          ok(s.compilou && linhas(s.saida) === (ex.confere ?? ex.opcoes[ex.certa]), `conteúdo C#: prever ${l.id}:${i} mostra "${ex.confere ?? ex.opcoes[ex.certa]}"`);
         } else if (ex.tipo === 'erro') {
           const s = await csharp(ex.codigo);
           const linha = (s.erros?.[0] || '').match(/line (\d+)/);
           ok(!s.compilou && linha && +linha[1] === ex.certa + 1, `conteúdo C#: localizar o erro ${l.id}:${i} na linha ${ex.certa + 1}`);
         } else if (ex.tipo === 'lacuna') {
-          const s = await csharp(ex.codigo.replace(/\[\[(\d)\]\]/g, (_, k) => ex.respostas[k - 1][0]) + '\nConsole.WriteLine("ok");');
+          const preenchido = ex.codigo.replace(/\[\[(\d)\]\]/g, (_, k) => ex.respostas[k - 1][0]);
+          const s = await csharp(ex.compila ? ex.compila.replace('{{codigo}}', preenchido) : preenchido + '\nConsole.WriteLine("ok");');
           ok(s.compilou, `conteúdo C#: lacuna ${l.id}:${i} com a resposta compila`);
+        } else if (ex.tipo === 'ordenar') {
+          const s = await csharp(ex.linhas.join('\n'));
+          ok(s.compilou && (!ex.saida || linhas(s.saida) === linhas(ex.saida)), `conteúdo C#: ordenar ${l.id}:${i} compila`);
         }
       }
       for (const [i, ex] of l.exercicios.entries()) {
         if (ex.tipo !== 'traduzir' || ex.alvo !== 'csharp') continue;
-        const s = await csharp(ex.opcoes[ex.certa] + (ex.opcoes[ex.certa].includes('{') ? '' : '\nConsole.WriteLine(ativo);'));
+        const s = await csharp(ex.compila ?? ex.opcoes[ex.certa]);
         ok(s.compilou, `conteúdo C#: tradução certa ${l.id}:${i} compila`);
       }
     }

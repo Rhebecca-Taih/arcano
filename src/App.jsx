@@ -95,7 +95,7 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  const [titulo, sub] = sessao ? [sessao.modo === 'revisao' ? 'Revisão' : LICOES[sessao.licaoId].titulo, sessao.modo === 'revisao' ? `${sessao.itens.length} para fixar` : 'Lógica · Básico'] : TITULOS[aba];
+  const [titulo, sub] = sessao ? [sessao.modo === 'revisao' ? 'Revisão' : LICOES[sessao.licaoId].titulo, sessao.modo === 'revisao' ? `${sessao.itens.length} para fixar` : `${LICOES[sessao.licaoId].nomeParte} · ${LICOES[sessao.licaoId].nivel}`] : TITULOS[aba];
 
   return (
     <>

@@ -104,7 +104,7 @@ main .w{display:flex;flex-direction:column;gap:20px}
 @media (max-width:640px){.duo{grid-template-columns:1fr}}
 .quadro{min-width:0;display:flex;flex-direction:column;border:1px solid var(--linha);border-radius:14px;overflow:hidden;background:var(--codigo)}
 .quadro .ling{font-size:12px;font-weight:600;padding:7px 12px;border-bottom:1px solid var(--linha);background:var(--painel)}
-.ling-python{color:var(--py)} .ling-csharp{color:var(--cs)}
+.ling-python{color:var(--py)} .ling-csharp{color:var(--cs)} .ling-sql,.ling-json{color:var(--ambar)} .ling-terminal{color:var(--ok)}
 pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--f-mono);font-size:13.5px;line-height:1.6;white-space:pre}
 .erros-comuns{display:flex;flex-direction:column;gap:8px}
 .erros-comuns > div{display:flex;gap:10px;font-size:14.5px;padding:10px 12px;border-radius:12px;background:var(--errofundo)}

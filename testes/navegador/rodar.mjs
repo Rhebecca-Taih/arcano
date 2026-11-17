@@ -25,8 +25,8 @@ const servidor = createServer(async (req, res) => {
     else terminar(corpo);
     return;
   }
-  if (url.pathname === '/__conteudo.js') {
-    res.writeHead(200, { 'content-type': TIPOS['.js'] }).end(await readFile(join(aqui, '..', '..', 'src', 'conteudo', 'logica.js')));
+  if (url.pathname.startsWith('/__conteudo/')) {
+    res.writeHead(200, { 'content-type': TIPOS['.js'] }).end(await readFile(join(aqui, '..', '..', 'src', 'conteudo', url.pathname.slice(12).replace(/[^a-z0-9.-]/gi, ''))));
     return;
   }
   if (url.pathname === '/__autoteste.js') {

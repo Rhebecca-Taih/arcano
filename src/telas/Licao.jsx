@@ -5,7 +5,6 @@ import { NOTA_MINIMA } from '../progresso.js';
 import { Editor, Html, NOME_LINGUAGEM, Quadro, Teclas } from '../componentes.jsx';
 import { normalizar, prepararCsharp, prepararPython, rodar } from '../executar/executar.js';
 
-const PASSOS = ['Ideia', 'Lado a lado', 'Prática'];
 const embaralhar = (n) => {
   const v = [...Array(n).keys()];
   for (let i = v.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [v[i], v[j]] = [v[j], v[i]]; }
@@ -20,6 +19,8 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
   const [resultados, setResultados] = useState([]);
   const [respondido, setRespondido] = useState(null);
   const [fim, setFim] = useState(null);
+  const duo = !!(licao?.py && licao?.cs);
+  const PASSOS = ['Ideia', duo ? 'Lado a lado' : 'No código', 'Prática'];
 
   useEffect(() => {
     prepararPython();
@@ -82,9 +83,9 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
     return (
       <>
         {cabecalho}
-        <div className="duo"><Quadro linguagem="python" codigo={licao.py} /><Quadro linguagem="csharp" codigo={licao.cs} /></div>
+        {duo ? <div className="duo"><Quadro linguagem="python" codigo={licao.py} /><Quadro linguagem="csharp" codigo={licao.cs} /></div> : <Quadro linguagem={licao.py ? 'python' : 'csharp'} codigo={licao.py || licao.cs} />}
         <div className="texto">
-          <p className="suave">A mesma lógica nas duas. O que muda é a escrita:</p>
+          <p className="suave">{duo ? 'A mesma lógica nas duas. O que muda é a escrita:' : 'O que observar:'}</p>
           <ul>{licao.diferencas.map(([l, t]) => <li key={l}><strong>{l}:</strong> <Html como="span" html={t} /></li>)}</ul>
         </div>
         <div className="erros-comuns">
@@ -120,7 +121,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
 function Exercicio(props) {
   const { ex, respondido, proximo, ultimo, BarraAcao } = props;
   const avancar = respondido && <BarraAcao><button className="btn" onClick={proximo}>{ultimo ? 'Ver resultado' : 'Próximo →'}</button></BarraAcao>;
-  const Corpo = { prever: Opcoes, traduzir: Opcoes, lacuna: Lacuna, erro: AcharErro, ordenar: Ordenar, codigo: Codigo }[ex.tipo];
+  const Corpo = { prever: Opcoes, traduzir: Opcoes, conceito: Opcoes, lacuna: Lacuna, erro: AcharErro, ordenar: Ordenar, codigo: Codigo }[ex.tipo];
   return <><Corpo {...props} />{avancar}</>;
 }
 
@@ -129,7 +130,7 @@ function Opcoes({ ex, respondido, responder, BarraAcao }) {
   const alvo = ex.tipo === 'traduzir' ? ex.alvo : ex.linguagem;
   return (
     <>
-      <Quadro linguagem={ex.linguagem} codigo={ex.codigo} />
+      {ex.codigo && <Quadro linguagem={ex.linguagem} codigo={ex.codigo} />}
       {ex.tipo === 'traduzir' && <span className="rotulo">Em {NOME_LINGUAGEM[alvo]}:</span>}
       <div className="opcoes">
         {ex.opcoes.map((o, k) => {

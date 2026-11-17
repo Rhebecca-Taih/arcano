@@ -23,15 +23,15 @@ export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio }) {
         <div className="hero">
           <span className="rotulo">{feitas ? 'Continuar' : 'Começar'}</span>
           <h2>{LICOES[proxima].titulo}</h2>
-          <p className="suave">Lógica · Básico · {LICOES[proxima].exercicios.length} exercícios</p>
+          <p className="suave">{LICOES[proxima].nomeParte} · {LICOES[proxima].nivel} · {LICOES[proxima].exercicios.length} exercícios</p>
           <div className="trilho" aria-label={`${feitas} de ${TOTAL_ITENS} lições`}><i style={{ width: `${(feitas / TOTAL_ITENS) * 100}%` }} /></div>
           <button className="btn cheio" onClick={() => abrirLicao(proxima)}>{p.licoes[proxima] ? 'Continuar' : 'Começar'} ⋆˚✮</button>
         </div>
       ) : (
         <div className="hero">
-          <span className="rotulo">Lógica · Básico</span>
+          <span className="rotulo">Trilha</span>
           <h2>Todas as lições disponíveis estão feitas ⋆˚✮</h2>
-          <p className="suave">Agora é revisar, treinar e encarar o desafio do dia. As próximas partes da trilha chegam nas próximas versões.</p>
+          <p className="suave">Agora é revisar, treinar e encarar o desafio do dia.</p>
         </div>
       )}
       <div className="numeros">
