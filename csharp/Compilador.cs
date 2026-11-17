@@ -21,6 +21,9 @@ public static class Compilador
         global using System.Collections.Generic;
         global using System.Linq;
         global using System.Text;
+        global using System.IO;
+        global using System.Threading;
+        global using System.Threading.Tasks;
         public class TempoEsgotadoException() : System.Exception("Execution timed out: the code repeated too many times (infinite loop?)");
         public static class Entrada
         {

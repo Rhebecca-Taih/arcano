@@ -1,10 +1,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
+import { mkdtempSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { LICOES, TRILHA } from '../src/conteudo/trilha.js';
 import { ERROS, explicarErro, linhaDoErro } from '../src/conteudo/erros.js';
 
-const python = (codigo) => spawnSync('python', ['-X', 'utf8', '-I', '-c', codigo], { encoding: 'utf8', env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
+const PASTA = mkdtempSync(join(tmpdir(), 'arcano-'));
+const python = (codigo) => spawnSync('python', ['-X', 'utf8', '-I', '-c', codigo], { encoding: 'utf8', cwd: PASTA, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
 const TODAS = Object.values(LICOES);
 const exercicios = TODAS.flatMap((l) => l.exercicios.map((ex, i) => ({ ...ex, onde: `${l.id}:${i}` })));
 const lista = (saida) => saida.replace(/\r/g, '').trim().split('\n').join(', ');

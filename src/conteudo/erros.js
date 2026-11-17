@@ -144,6 +144,42 @@ export const ERROS = [
     exemplo: 'ponto = (3, 4)\nponto[0] = 5     →     ponto = (5, 4)',
   },
   {
+    id: 'py-else-faltando', linguagem: 'python', nivel: 'avancado',
+    padrao: /SyntaxError: expected 'else' after 'if' expression/,
+    en: "SyntaxError: expected 'else' after 'if' expression",
+    pt: 'Erro de sintaxe: esperava "else" depois da expressão com "if"',
+    significa: 'Um <code>if</code> no meio de uma expressão (antes do <code>for</code> numa comprehension, ou no ternário) precisa de <code>else</code>.',
+    resolver: 'Para filtrar, mova o <code>if</code> para depois do <code>for</code>. Para escolher valor, complete com <code>else</code>.',
+    exemplo: '[n if n > 0 for n in v]     →     [n for n in v if n > 0]',
+  },
+  {
+    id: 'py-json', linguagem: 'python', nivel: 'avancado',
+    padrao: /JSONDecodeError: (Expecting [^:\n]+)/,
+    en: 'json.decoder.JSONDecodeError: $1',
+    pt: 'Erro ao ler JSON: o texto não é um JSON válido',
+    significa: 'O texto não segue as regras do JSON: aspas simples, vírgula sobrando no fim, <code>True</code> em vez de <code>true</code> ou texto vazio.',
+    resolver: 'Use aspas duplas em chaves e textos, tire a vírgula final e confira se o conteúdo não veio vazio. A mensagem diz a linha e a coluna do problema.',
+    exemplo: "{'nome': 'Ana'}     →     {\"nome\": \"Ana\"}",
+  },
+  {
+    id: 'py-data-formato', linguagem: 'python', nivel: 'avancado',
+    padrao: /ValueError: time data '([^']*)' does not match format '([^']*)'/,
+    en: "ValueError: time data '$1' does not match format '$2'",
+    pt: 'Erro de valor: a data "$1" não está no formato "$2"',
+    significa: 'O <code>strptime</code> recebeu um texto num formato diferente do informado.',
+    resolver: 'Ajuste o formato ao texto: <code>%d/%m/%Y</code> para 16/11/2026, <code>%Y-%m-%d</code> para 2026-11-16.',
+    exemplo: 'strptime("2026-11-16", "%d/%m/%Y")     →     strptime("2026-11-16", "%Y-%m-%d")',
+  },
+  {
+    id: 'py-arquivo', linguagem: 'python', nivel: 'comum',
+    padrao: /FileNotFoundError: \[Errno 2\] No such file or directory: '([^']+)'/,
+    en: "FileNotFoundError: [Errno 2] No such file or directory: '$1'",
+    pt: 'Erro de arquivo não encontrado: não existe arquivo ou pasta "$1"',
+    significa: 'O caminho não aponta para um arquivo que existe, ou o programa está rodando a partir de outra pasta.',
+    resolver: 'Confira o nome, a extensão e a pasta atual. Para criar o arquivo, abra com <code>"w"</code> (escrita).',
+    exemplo: 'open("notas.txt")     (o arquivo se chama notas.csv)',
+  },
+  {
     id: 'py-chave', linguagem: 'python', nivel: 'avancado',
     padrao: /KeyError: (.+)/,
     en: 'KeyError: $1',
@@ -360,6 +396,42 @@ export const ERROS = [
     exemplo: 'while (n > 0) { Console.WriteLine(n); }     (falta n--;)',
   },
   {
+    id: 'cs-protecao', linguagem: 'csharp', nivel: 'comum',
+    padrao: /error CS0122: '([^']+)' is inaccessible due to its protection level/,
+    en: "error CS0122: '$1' is inaccessible due to its protection level",
+    pt: 'Erro CS0122: "$1" não está acessível por causa do nível de proteção',
+    significa: 'O membro é <code>private</code> (o padrão quando nada é escrito) e só pode ser usado dentro da própria classe.',
+    resolver: 'Use um método ou propriedade <code>public</code> da classe, ou, se a classe é sua, avalie se o membro deve mesmo ser público.',
+    exemplo: 'conta.saldo = 100;     (saldo é private)     →     conta.Depositar(100);',
+  },
+  {
+    id: 'cs-set-privado', linguagem: 'csharp', nivel: 'avancado',
+    padrao: /error CS0272: The property or indexer '([^']+)' cannot be used in this context because the set accessor is inaccessible/,
+    en: "error CS0272: The property or indexer '$1' cannot be used in this context because the set accessor is inaccessible",
+    pt: 'Erro CS0272: a propriedade "$1" não pode receber valor aqui, porque o set não está acessível',
+    significa: 'A propriedade tem <code>private set</code> (ou <code>init</code>): de fora da classe, ela só pode ser lida.',
+    resolver: 'Mude o valor por um método da própria classe (como <code>Depositar</code>) em vez de atribuir direto.',
+    exemplo: 'conta.Saldo = 1000;     →     conta.Depositar(1000);',
+  },
+  {
+    id: 'cs-interface', linguagem: 'csharp', nivel: 'avancado',
+    padrao: /error CS0535: '([^']+)' does not implement interface member '([^']+)'/,
+    en: "error CS0535: '$1' does not implement interface member '$2'",
+    pt: 'Erro CS0535: "$1" não implementa o membro "$2" da interface',
+    significa: 'A classe declarou que cumpre a interface, mas falta escrever um dos métodos ou propriedades dela.',
+    resolver: 'Implemente o membro indicado, como <code>public</code>, com a mesma assinatura da interface.',
+    exemplo: 'class Quadrado : IForma { }     →     class Quadrado : IForma { public double Area() => ...; }',
+  },
+  {
+    id: 'cs-catch-ordem', linguagem: 'csharp', nivel: 'avancado',
+    padrao: /error CS0160: A previous catch clause already catches all exceptions of this or of a super type \('([^']+)'\)/,
+    en: "error CS0160: A previous catch clause already catches all exceptions of this or of a super type ('$1')",
+    pt: 'Erro CS0160: um catch anterior já captura todas as exceções deste tipo ou de um tipo mais geral ("$1")',
+    significa: 'Um <code>catch</code> mais geral veio antes de um mais específico, então o de baixo nunca rodaria.',
+    resolver: 'Ordene os <code>catch</code> do mais específico para o mais geral; <code>catch (Exception)</code> fica por último.',
+    exemplo: 'catch (Exception) ... catch (FormatException)     →     catch (FormatException) ... catch (Exception)',
+  },
+  {
     id: 'cs-break', linguagem: 'csharp', nivel: 'comum',
     padrao: /error CS0163: Control cannot fall through from one case label \('([^']+)'\) to another/,
     en: "error CS0163: Control cannot fall through from one case label ('$1') to another",
@@ -402,8 +474,9 @@ export function explicarErro(mensagem, linguagem) {
 
 export function linhaDoErro(mensagem) {
   const texto = String(mensagem || '');
-  const arquivo = [...texto.matchAll(/File "[^"]*", line (\d+)/g)].pop();
-  if (arquivo) return +arquivo[1];
+  const quadros = [...texto.matchAll(/File "([^"]*)", line (\d+)/g)];
+  const doCodigo = quadros.filter((q) => q[1].startsWith('<')).pop() || quadros.pop();
+  if (doCodigo) return +doCodigo[2];
   const qualquer = texto.match(/line (\d+)/);
   return qualquer ? +qualquer[1] : null;
 }
