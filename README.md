@@ -37,9 +37,9 @@ Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, co
 
 | Recurso | O que faz | Onde |
 | :--- | :--- | :--- |
-| Trilha | lições em três partes (Lógica, Python e C#) e três níveis, com o progresso de cada uma | Trilha |
-| Lição em três passos | ideia em português com analogia, Python e C# lado a lado com as diferenças e os erros comuns, prática | Trilha |
-| Seis tipos de exercício | prever a saída, completar a lacuna, localizar o erro, ordenar as linhas, traduzir entre as linguagens, escrever do zero | Lição |
+| Trilha | 50 lições em três partes (Lógica, Python e C#) e três níveis, do primeiro algoritmo a async, SQL, Git, Entity Framework, Web API e SOLID | Trilha |
+| Lição em três passos | ideia em português com analogia, o código com os pontos de atenção e os erros comuns (Python e C# lado a lado nas lições de Lógica), prática | Trilha |
+| Sete tipos de exercício | prever a saída, completar a lacuna, localizar o erro, ordenar as linhas, traduzir entre as linguagens, escolher a resposta, escrever do zero | Lição |
 | Código de verdade | Python e C# compilados e executados no navegador, com testes automáticos que mostram o que passou e o que falhou | Lição e Treino |
 | Dicas em níveis | primeiro um empurrão, depois a dica, e só no fim a resposta | Lição |
 | Erros explicados | mensagem original em inglês, tradução, significado e como resolver, com um guia de erros comuns e avançados | Lição, Treino e Dicas |
@@ -53,10 +53,10 @@ Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, co
 
 ## ⋆˚✮ Destaques técnicos
 
-- **Python no navegador:** o interpretador CPython compilado para WebAssembly (Pyodide) roda num Web Worker, separado da tela. A interface continua respondendo durante a execução, e um programa que passa do tempo limite é interrompido enquanto o aplicativo segue disponível.
+- **Python no navegador:** o interpretador CPython compilado para WebAssembly (Pyodide) roda num Web Worker, separado da tela. A interface continua respondendo durante a execução, e um programa que passa do tempo limite é interrompido enquanto o aplicativo segue disponível. Módulos fora do núcleo, como o `sqlite3`, são carregados conforme os `import` do código, e `asyncio.run` funciona como num terminal.
 - **C# no navegador:** o compilador oficial do C# (Roslyn) roda em .NET WebAssembly dentro de um iframe isolado. O código de quem estuda é compilado na hora, com as mesmas mensagens de erro do compilador usado no Visual Studio. Antes de compilar, o código é reescrito para contar as repetições de laços e funções, o que transforma um laço infinito numa mensagem explicada, e a leitura do teclado passa a vir da caixa de entrada da tela.
 - **Carregamento sob demanda:** o C# começa a carregar em segundo plano quando a lição tem um exercício de código nessa linguagem, enquanto a teoria é lida. Depois da primeira vez, os arquivos de Python e C# ficam guardados pelo navegador, e as próximas aberturas dispensam o download.
-- **Conteúdo verificado por teste:** cada resposta das lições é executada de verdade antes de entrar no aplicativo. As saídas de "prever a saída", as linhas de "localizar o erro" e as soluções de "escrever do zero" são conferidas no Python instalado e no próprio compilador de C# do aplicativo.
+- **Conteúdo verificado por teste:** as respostas de código das lições são executadas de verdade antes de entrar no aplicativo. As saídas de "prever a saída", as linhas de "localizar o erro", as lacunas, as traduções e as soluções de "escrever do zero" são conferidas no Python instalado e no próprio compilador de C# do aplicativo, e cada erro mostrado nas lições tem tradução no guia. Temas que dependem de servidor, banco ou internet (Web API, Entity Framework, requests) trazem o código de projeto real como exemplo, com a prática em código que roda no navegador.
 - **Progresso sem conflito entre aparelhos:** ao sincronizar, o progresso local e o da nuvem são combinados, em vez de um substituir o outro: dias de estudo, melhor nota de cada lição e revisões pendentes entram na conta, e um exercício já dominado num aparelho não volta pela revisão antiga do outro.
 - **Teste de ponta a ponta:** um navegador sem janela, na largura de um celular, percorre o aplicativo inteiro (lição completa, todos os tipos de exercício, Treino nas duas linguagens, erros, Dicas e Progresso) e confere que nenhuma tela rola para o lado.
 - **Aplicativo instalável:** PWA com ícone próprio, tema escuro e claro conforme o sistema e uso offline depois da primeira visita.
