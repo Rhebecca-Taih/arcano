@@ -10,6 +10,8 @@ const aqui = dirname(fileURLToPath(import.meta.url));
 const dist = join(aqui, '..', '..', 'dist');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.dat': 'application/octet-stream', '.dll': 'application/octet-stream', '.pdb': 'application/octet-stream' };
 const LIMITE_MS = 240000;
+const MODO_PROFESSOR = process.argv.includes('--professor');
+const ROTEIRO = MODO_PROFESSOR ? 'autoteste-professor.js' : 'autoteste.js';
 
 let terminar;
 const resultado = new Promise((r) => { terminar = r; });
@@ -30,7 +32,7 @@ const servidor = createServer(async (req, res) => {
     return;
   }
   if (url.pathname === '/__autoteste.js') {
-    res.writeHead(200, { 'content-type': TIPOS['.js'] }).end(await readFile(join(aqui, 'autoteste.js')));
+    res.writeHead(200, { 'content-type': TIPOS['.js'] }).end(await readFile(join(aqui, ROTEIRO)));
     return;
   }
   let arquivo = join(dist, decodeURIComponent(url.pathname));
@@ -40,7 +42,7 @@ const servidor = createServer(async (req, res) => {
   res.writeHead(200, { 'content-type': TIPOS[extname(arquivo)] || 'application/octet-stream' }).end(conteudo);
 });
 
-servidor.listen(0, '127.0.0.1', async () => {
+servidor.listen(MODO_PROFESSOR ? 4173 : 0, '127.0.0.1', async () => {
   const { port } = servidor.address();
   const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(existsSync);
   const perfil = await mkdtemp(join(tmpdir(), 'arcano-teste-'));

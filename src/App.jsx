@@ -4,6 +4,7 @@ import * as P from './progresso.js';
 import * as N from './nuvem.js';
 import { LICOES } from './conteudo/trilha.js';
 import Licao from './telas/Licao.jsx';
+import { ContextoPonte, ponteLigada } from './professor.js';
 import { Dicas, Inicio, Progresso, Treino, Trilha } from './telas/Telas.jsx';
 
 const ABAS = [['inicio', '✦', 'Início'], ['trilha', '☾', 'Trilha'], ['treino', '⌨', 'Treino'], ['dicas', '✎', 'Dicas'], ['progresso', '✧', 'Progresso']];
@@ -26,6 +27,7 @@ export default function App() {
   const [aviso, setAviso] = useState(null);
   const [usuario, setUsuario] = useState(null);
   const [nuvem, setNuvem] = useState({ estado: N.cliente ? 'desligada' : 'indisponivel' });
+  const [ponte, setPonte] = useState(false);
   const atual = useRef(p);
   atual.current = p;
   const atualizar = (fn) => setP((x) => ({ ...fn(x), atualizadoEm: Date.now() }));
@@ -51,6 +53,12 @@ export default function App() {
     window.addEventListener('online', voltouInternet);
     return () => { parar(); window.removeEventListener('online', voltouInternet); };
   }, [sincronizar]);
+  useEffect(() => {
+    const conferir = () => ponteLigada().then(setPonte);
+    conferir();
+    window.addEventListener('focus', conferir);
+    return () => window.removeEventListener('focus', conferir);
+  }, []);
   useEffect(() => { if (usuario) sincronizar(); else setNuvem({ estado: N.cliente ? 'desligada' : 'indisponivel' }); }, [usuario, sincronizar]);
   useEffect(() => {
     if (!usuario || !p.atualizadoEm) return;
@@ -98,7 +106,7 @@ export default function App() {
   const [titulo, sub] = sessao ? [sessao.modo === 'revisao' ? 'Revisão' : LICOES[sessao.licaoId].titulo, sessao.modo === 'revisao' ? `${sessao.itens.length} para fixar` : `${LICOES[sessao.licaoId].nomeParte} · ${LICOES[sessao.licaoId].nivel}`] : TITULOS[aba];
 
   return (
-    <>
+    <ContextoPonte.Provider value={ponte}>
       <header className="topo g">
         <div className="w">
           {sessao && <button className="voltar" onClick={() => setSessao(null)} aria-label="Voltar">←</button>}
@@ -143,6 +151,6 @@ export default function App() {
         </nav>
       )}
       {aviso && <div className="aviso" role="status">{aviso}</div>}
-    </>
+    </ContextoPonte.Provider>
   );
 }

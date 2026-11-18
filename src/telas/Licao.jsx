@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { LICOES } from '../conteudo/trilha.js';
 import { TECLAS_LACUNA } from '../conteudo/dicas.js';
 import { NOTA_MINIMA } from '../progresso.js';
-import { Editor, Html, NOME_LINGUAGEM, Quadro, Teclas } from '../componentes.jsx';
+import { AjudaProfessor, Editor, Html, NOME_LINGUAGEM, Quadro, Teclas } from '../componentes.jsx';
 import { normalizar, prepararCsharp, prepararPython, rodar } from '../executar/executar.js';
 
 const embaralhar = (n) => {
@@ -21,6 +21,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
   const [fim, setFim] = useState(null);
   const duo = !!(licao?.py && licao?.cs);
   const PASSOS = ['Ideia', duo ? 'Lado a lado' : 'No código', 'Prática'];
+  const dadosLicao = licao && { titulo: licao.titulo, parte: licao.nomeParte, nivel: licao.nivel, ideia: licao.ideia, analogia: licao.analogia, linguagens: duo ? 'Python e C#' : NOME_LINGUAGEM[licao.exemplo?.linguagem || (licao.py ? 'python' : 'csharp')] };
   const exemplo = licao?.exemplo || (licao?.py ? { linguagem: 'python', codigo: licao.py } : { linguagem: 'csharp', codigo: licao?.cs });
 
   useEffect(() => {
@@ -75,6 +76,8 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
           <Html html={licao.ideia} className="texto" />
           <div className="analogia">⋆˚✮ {licao.analogia}</div>
         </div>
+        <AjudaProfessor rotulo="Explicar de outro jeito" acao="explicar" dados={dadosLicao} />
+        <AjudaProfessor rotulo="Perguntar ao professor" acao="perguntar" dados={dadosLicao} comPergunta />
         <BarraAcao><button className="btn" onClick={() => setPasso(1)}>Ver no código →</button></BarraAcao>
       </>
     );
@@ -209,6 +212,13 @@ function Ordenar({ ex, respondido, responder, BarraAcao }) {
   );
 }
 
+function resumirResultado(r, ex) {
+  if (r.erro) return `Erro: ${r.erro}`;
+  if (!r.testado) return `Saída: ${r.saida || '(nada)'}`;
+  if (ex.linguagem === 'python') return r.testes.map((t) => `${t.ok ? 'passou' : 'falhou'}: ${t.expr} → esperado ${t.esperado}${t.ok ? '' : `, veio ${t.erro || t.obtido}`}`).join('\n');
+  return `Saída esperada: ${ex.saida}\nSaída obtida: ${r.saida || '(nada)'}`;
+}
+
 function Codigo({ ex, respondido, responder, aoVerErro, BarraAcao }) {
   const [codigo, setCodigo] = useState(ex.inicial);
   const [resultado, setResultado] = useState(null);
@@ -249,6 +259,9 @@ function Codigo({ ex, respondido, responder, aoVerErro, BarraAcao }) {
           <span>{resultado.passou ? '✓' : '✗'}</span>
           <span>Saída esperada: <code>{ex.saida.replace(/\n/g, ' ⏎ ')}</code>{!resultado.passou && <>; veio: <code>{resultado.saida.trim().replace(/\r?\n/g, ' ⏎ ') || '(nada)'}</code></>}</span>
         </div>
+      )}
+      {resultado && !resultado.passou && !respondido && (
+        <AjudaProfessor rotulo="Pedir uma dica ao professor" acao="dica-codigo" dados={() => ({ enunciado: ex.enunciado, linguagem: NOME_LINGUAGEM[ex.linguagem], codigo, resultado: resumirResultado(resultado, ex) })} />
       )}
       {dicas > 0 && (
         <div className="dicas">

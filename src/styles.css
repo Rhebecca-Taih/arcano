@@ -192,3 +192,8 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--f-mono);font-si
 .barra-prog{display:flex;flex-direction:column;gap:6px}
 .barra-prog .top{display:flex;justify-content:space-between;font-size:14px;font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.professor{margin-top:14px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.professor .pergunta-professor{width:100%;resize:vertical;min-height:56px;padding:10px 12px;border:1px solid var(--linha);border-radius:12px;background:var(--codigo);color:var(--texto);font:inherit;font-size:15px}
+.resposta-professor{width:100%;border:1px solid var(--roxo);background:var(--roxo-suave);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
+.resposta-professor pre{margin:0;padding:10px 12px;border-radius:10px;background:var(--codigo);border:1px solid var(--linha);font-family:var(--f-mono);font-size:13px;overflow-x:auto;white-space:pre}
+.erro-professor{color:var(--erro);font-size:14px}

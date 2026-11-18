@@ -9,7 +9,9 @@
     "preview": "vite preview",
     "csharp": "node scripts/csharp.mjs",
     "teste": "node --test testes/",
-    "teste:navegador": "vite build && node testes/navegador/rodar.mjs"
+    "teste:navegador": "vite build && node testes/navegador/rodar.mjs",
+    "ponte": "node ponte/ponte.mjs",
+    "teste:professor": "vite build && node testes/navegador/rodar.mjs --professor"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",

@@ -49,6 +49,7 @@ Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, co
 | Progresso | XP, dias seguidos, últimos 14 dias e avanço por parte | Progresso |
 | Sincronização | login e progresso igual em todos os aparelhos | Progresso |
 | Progresso portátil | exportar e importar tudo num arquivo JSON | Progresso |
+| Professor no PC | explica a lição de outro jeito, responde dúvidas, dá pista no exercício de código sem entregar a resposta, revisa o código do Treino, cria desafios extras e procura padrões nos erros | Lição, Treino e Progresso |
 | Barra de símbolos | `>=`, `==`, `:`, parênteses, aspas e recuo com um toque, para estudar no celular | Editor e lacunas |
 
 ## ⋆˚✮ Destaques técnicos
@@ -103,6 +104,7 @@ Pessoa abre o Arcano no computador ou no celular
 | [Python](https://www.python.org) 3.11 ou superior | opcional: conferir o conteúdo das lições nos testes |
 | Microsoft Edge | opcional: teste de ponta a ponta |
 | Conta no [Supabase](https://supabase.com) | opcional: login e sincronização entre aparelhos |
+| Comando de IA instalado no PC, com login feito | opcional: professor no PC (explicações, dicas e revisões) |
 
 ### ✮ Configuração
 
@@ -141,12 +143,23 @@ Copie `env.exemplo`, renomeie para `.env` e preencha com os dados do seu projeto
 
 No Supabase, abra **SQL Editor**, cole o conteúdo de `supabase/arcano.sql` e clique em **Run**. O script cria a tabela do progresso e a regra de acesso, em que cada pessoa lê e grava somente a própria linha. Rodar de novo não duplica nada.
 
+#### ⋆ Professor no PC (opcional)
+
+Com o professor instalado e com login feito, rode no terminal e deixe a janela aberta enquanto estuda:
+
+```bash
+$ npm run ponte
+```
+
+A ponte atende em `http://127.0.0.1:47321`, aceita pedidos só do Arcano e chama o professor sem ferramentas, apenas para responder texto. Com ela ligada, aparecem no aplicativo os botões de explicar de outro jeito, perguntar sobre a lição, pedir dica no exercício de código, revisar o código do Treino, desafio extra e análise dos erros. No celular, o aplicativo segue completo, sem esses botões. Na primeira vez, o navegador pode pedir permissão para o site acessar a rede local.
+
 #### ⋆ Testes
 
 | Comando | O que confere |
 | :--- | :--- |
-| `npm run teste` | regras do progresso (XP, sequência, revisão espaçada, junção entre aparelhos) e o conteúdo de Python de todas as lições, executado no Python instalado |
+| `npm run teste` | regras do progresso (XP, sequência, revisão espaçada, junção entre aparelhos), os pedidos da ponte e o conteúdo de Python de todas as lições, executado no Python instalado |
 | `npm run teste:navegador` | o aplicativo inteiro no Edge sem janela, na largura de um celular, e o conteúdo de C# no compilador do aplicativo |
+| `npm run teste:professor` | com a ponte ligada, os botões do professor e as respostas do professor dentro do aplicativo |
 
 #### ⋆ Publicação
 

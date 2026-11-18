@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TECLAS } from './conteudo/dicas.js';
 import { explicarErro } from './conteudo/erros.js';
 import { aoMudarEstado, estadoCsharp, estadoPython } from './executar/executar.js';
+import { pedirAoProfessor, usePonte } from './professor.js';
 
 export const NOME_LINGUAGEM = { python: 'Python', csharp: 'C#', sql: 'SQL', terminal: 'Terminal', json: 'JSON' };
 
@@ -143,6 +144,54 @@ export function CartaoErro({ erro, realce }) {
         <dt>Como resolver</dt><Html como="dd" html={erro.resolver} />
         <dt>Exemplo</dt><dd><pre>{erro.exemplo}</pre></dd>
       </dl>
+    </div>
+  );
+}
+
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+// PROFESSOR NO PC
+// ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
+
+function TrechoComCodigo({ texto }) {
+  return texto.split(/(`[^`\n]+`)/).map((pedaco, i) => (pedaco.startsWith('`') && pedaco.endsWith('`') && pedaco.length > 2 ? <code key={i}>{pedaco.slice(1, -1)}</code> : pedaco));
+}
+
+export function TextoProfessor({ texto }) {
+  const partes = texto.split(/```[\w#+-]*\n?([\s\S]*?)```/);
+  return partes.map((parte, i) => (i % 2 === 1
+    ? <pre key={i}>{parte.replace(/\n$/, '')}</pre>
+    : parte.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean).map((p, k) => <p key={`${i}-${k}`}><TrechoComCodigo texto={p.replace(/\*\*/g, '')} /></p>)));
+}
+
+export function AjudaProfessor({ rotulo, acao, dados, comPergunta }) {
+  const ligada = usePonte();
+  const [estado, setEstado] = useState({ fase: 'pronto' });
+  const [pergunta, setPergunta] = useState('');
+  if (!ligada) return null;
+  async function pedir() {
+    setEstado({ fase: 'pensando' });
+    try {
+      const base = typeof dados === 'function' ? dados() : dados;
+      const texto = await pedirAoProfessor(acao, comPergunta ? { ...base, pergunta } : base);
+      setEstado({ fase: 'pronto', texto });
+    } catch (e) {
+      setEstado({ fase: 'falha', erro: e.message });
+    }
+  }
+  return (
+    <div className="professor">
+      {comPergunta && (
+        <textarea className="pergunta-professor" rows={2} value={pergunta} onChange={(e) => setPergunta(e.target.value)} placeholder="Escreva a sua dúvida sobre esta lição" aria-label="Pergunta para o professor" />
+      )}
+      <button type="button" className="btn fantasma peq" disabled={estado.fase === 'pensando' || (comPergunta && !pergunta.trim())} onClick={pedir}>✦ {rotulo}</button>
+      {estado.fase === 'pensando' && <p className="suave" role="status">O professor está pensando…</p>}
+      {estado.texto && estado.fase !== 'pensando' && (
+        <div className="resposta-professor" role="status">
+          <span className="rotulo">✦ Professor</span>
+          <TextoProfessor texto={estado.texto} />
+        </div>
+      )}
+      {estado.fase === 'falha' && <p className="erro-professor" role="alert">Não deu para falar com o professor: {estado.erro}</p>}
     </div>
   );
 }

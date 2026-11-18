@@ -3,7 +3,7 @@ import { LICOES, ORDEM, TOTAL_ITENS, TRILHA } from '../conteudo/trilha.js';
 import { ATALHOS, DESAFIOS, SIMBOLOS } from '../conteudo/dicas.js';
 import { ERROS } from '../conteudo/erros.js';
 import { desafioDoDia, paraRevisar, somarDias } from '../progresso.js';
-import { CartaoErro, Editor, Html } from '../componentes.jsx';
+import { AjudaProfessor, CartaoErro, Editor, Html, NOME_LINGUAGEM } from '../componentes.jsx';
 import { prepararCsharp, prepararPython, rodar } from '../executar/executar.js';
 import * as N from '../nuvem.js';
 
@@ -114,6 +114,10 @@ export function Treino({ p, linguagem, setLinguagem, salvarTreino, desafio, aoVe
       <Editor id="editor-treino" linguagem={linguagem} valor={p.treino[linguagem]} aoMudar={(v) => salvarTreino(linguagem, v)} aoRodar={executar} rodando={rodando} resultado={resultado} aoVerErro={aoVerErro}
         comEntrada entrada={entrada} aoMudarEntrada={setEntrada}
         botoes={<button className="btn peq" disabled={rodando} onClick={executar}>▶ Rodar</button>} />
+      <AjudaProfessor key={`revisar-${linguagem}`} rotulo="Revisar meu código" acao="revisar-codigo"
+        dados={() => ({ linguagem: NOME_LINGUAGEM[linguagem], codigo: p.treino[linguagem], resultado: resultado ? (resultado.erro ? `Erro: ${resultado.erro}` : `Saída: ${resultado.saida || '(nada)'}`) : '' })} />
+      <AjudaProfessor key={`desafio-${linguagem}`} rotulo="Desafio extra" acao="desafio-extra"
+        dados={() => ({ linguagem: NOME_LINGUAGEM[linguagem], feitas: titulosFeitos(p) })} />
     </>
   );
 }
@@ -164,6 +168,14 @@ export function Dicas({ secao, setSecao, erroRealce }) {
 // PROGRESSO
 // ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
 
+const titulosFeitos = (p) => Object.keys(p.licoes).filter((id) => p.licoes[id].feita && LICOES[id]).map((id) => LICOES[id].titulo).join('; ');
+
+const listaDeErros = (p) => Object.entries(p.revisao).slice(0, 30).map(([chave, info]) => {
+  const [licaoId, i] = chave.split(':');
+  const ex = LICOES[licaoId]?.exercicios[+i];
+  return ex ? `- ${LICOES[licaoId].titulo} · ${ex.titulo} (${NOME_LINGUAGEM[ex.linguagem] || ex.linguagem}): ${ex.enunciado.replace(/<[^>]+>/g, '')} · errou ${info.erros || 1}x` : null;
+}).filter(Boolean).join('\n');
+
 export function Progresso({ p, hoje, aoExportar, aoImportar, usuario, nuvem, aoSincronizar }) {
   const arquivo = useRef(null);
   const ultimos = useMemo(() => [...Array(14).keys()].map((i) => somarDias(hoje, i - 13)), [hoje]);
@@ -189,6 +201,9 @@ export function Progresso({ p, hoje, aoExportar, aoImportar, usuario, nuvem, aoS
           return <div key={t.id} className="barra-prog"><div className="top"><span>{t.nome}</span><span className="suave">{f}/{tot}</span></div><div className="trilho"><i style={{ width: `${(f / tot) * 100}%` }} /></div></div>;
         })}
       </div>
+      {Object.keys(p.revisao).length > 0 && (
+        <AjudaProfessor rotulo="Analisar meus erros" acao="analisar-erros" dados={() => ({ lista: listaDeErros(p), feitas: titulosFeitos(p) })} />
+      )}
       <Sincronizar usuario={usuario} nuvem={nuvem} aoSincronizar={aoSincronizar} />
       <div className="cartao">
         <span className="rotulo">Levar o progresso</span>
