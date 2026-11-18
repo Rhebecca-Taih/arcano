@@ -296,7 +296,7 @@ document.getElementById('arquivo-importar').onchange = async (e) => {
 // PYTHON NO NAVEGADOR
 // ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
 
-const PYODIDE = 'https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 let py = null, pyPromessa = null;
 function carregarPython() {
   if (py) return Promise.resolve(py);

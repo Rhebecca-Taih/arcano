@@ -144,6 +144,15 @@ export const ERROS = [
     exemplo: 'ponto = (3, 4)\nponto[0] = 5     →     ponto = (5, 4)',
   },
   {
+    id: 'py-await', linguagem: 'python', nivel: 'avancado',
+    padrao: /SyntaxError: 'await' outside (async )?function/,
+    en: "SyntaxError: 'await' outside async function",
+    pt: 'Erro de sintaxe: "await" fora de uma função assíncrona',
+    significa: 'O <code>await</code> só pode ser usado dentro de uma função declarada com <code>async def</code>.',
+    resolver: 'Troque <code>def</code> por <code>async def</code> na função e chame-a com <code>await</code> ou com <code>asyncio.run(...)</code>.',
+    exemplo: 'def main():\n    await asyncio.sleep(1)     →     async def main():\n    await asyncio.sleep(1)',
+  },
+  {
     id: 'py-else-faltando', linguagem: 'python', nivel: 'avancado',
     padrao: /SyntaxError: expected 'else' after 'if' expression/,
     en: "SyntaxError: expected 'else' after 'if' expression",

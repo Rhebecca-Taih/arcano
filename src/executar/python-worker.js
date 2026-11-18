@@ -1,4 +1,4 @@
-const PYODIDE = 'https://cdn.jsdelivr.net/npm/pyodide@0.26.4/';
+const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
 let py = null;
 const carregando = (async () => {
   importScripts(PYODIDE + 'pyodide.js');
@@ -20,7 +20,9 @@ onmessage = async ({ data }) => {
   const ns = py.globals.get('dict')();
   const r = { id, saida: '', erro: null, testes: [] };
   try {
-    await py.runPythonAsync(codigo, { globals: ns });
+    const pronto = codigo.replace(/^asyncio\.run\((.*)\)[ \t]*$/gm, 'await $1');
+    await py.loadPackagesFromImports(pronto);
+    await py.runPythonAsync(pronto, { globals: ns });
     for (const [expr, esperado] of testes || []) {
       try {
         py.runPython(`__resultado__ = (${expr})`, { globals: ns });

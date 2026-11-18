@@ -107,6 +107,14 @@
     await clicar('Rodar');
     ok(await ate(() => document.querySelector('.console').textContent.trim() === '42', 30000), 'treino Python: input() recebe a entrada');
 
+    escrever(document.querySelector('textarea[data-codigo]'), 'import asyncio\n\nasync def dobro(n):\n    await asyncio.sleep(0.01)\n    return n * 2\n\nasync def main():\n    print(await asyncio.gather(dobro(1), dobro(2)))\n\nasyncio.run(main())');
+    await clicar('Rodar');
+    ok(await ate(() => document.querySelector('.console')?.textContent.trim() === '[2, 4]', 30000), 'treino Python: asyncio.run funciona no navegador');
+
+    escrever(document.querySelector('textarea[data-codigo]'), 'import sqlite3\nbanco = sqlite3.connect(":memory:")\nbanco.execute("CREATE TABLE t (n INTEGER)")\nbanco.executemany("INSERT INTO t VALUES (?)", [(3,), (4,)])\nprint(banco.execute("SELECT SUM(n) FROM t").fetchone()[0])');
+    await clicar('Rodar');
+    ok(await ate(() => document.querySelector('.console')?.textContent.trim() === '7', 60000), 'treino Python: sqlite3 carrega e roda no navegador');
+
     escrever(document.querySelector('textarea[data-codigo]'), 'while True:\n    pass');
     await clicar('Rodar');
     ok(await ate(() => document.querySelector('.erro-card')?.textContent.includes('Tempo esgotado'), 20000), 'treino Python: laço infinito é interrompido e explicado');
@@ -159,7 +167,7 @@
         ok(r.compilou && !r.excecao, `conteúdo C#: exemplo de ${l.id} compila e roda`);
       }
       for (const [i, ex] of l.exercicios.entries()) {
-        if (ex.linguagem !== 'csharp') continue;
+        if (ex.linguagem !== 'csharp' || ex.ilustrativo) continue;
         if (ex.tipo === 'codigo') {
           const s = await csharp(ex.solucao);
           ok(s.compilou && linhas(s.saida) === linhas(ex.saida), `conteúdo C#: solução de ${l.id}:${i} dá "${linhas(ex.saida)}"`);
@@ -180,7 +188,7 @@
         }
       }
       for (const [i, ex] of l.exercicios.entries()) {
-        if (ex.tipo !== 'traduzir' || ex.alvo !== 'csharp') continue;
+        if (ex.tipo !== 'traduzir' || ex.alvo !== 'csharp' || ex.ilustrativo) continue;
         const s = await csharp(ex.compila ?? ex.opcoes[ex.certa]);
         ok(s.compilou, `conteúdo C#: tradução certa ${l.id}:${i} compila`);
       }

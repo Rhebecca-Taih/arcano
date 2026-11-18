@@ -62,7 +62,7 @@ public static class Compilador
         string? excecao = null;
         try
         {
-            var inicio = montagem.EntryPoint!;
+            var inicio = PontoDeEntrada(montagem.EntryPoint!);
             var retorno = inicio.Invoke(null, inicio.GetParameters().Length == 0 ? null : [Array.Empty<string>()]);
             if (retorno is Task tarefa) await tarefa;
         }
@@ -70,11 +70,24 @@ public static class Compilador
         {
             excecao = $"{e.InnerException.GetType().Name}: {e.InnerException.Message}";
         }
+        catch (Exception e)
+        {
+            excecao = $"{e.GetType().Name}: {e.Message}";
+        }
         finally
         {
             Console.SetOut(saidaOriginal);
         }
         return new(true, saida.ToString(), [], excecao, msCompilar, relogio.ElapsedMilliseconds - msCompilar);
+    }
+
+    static MethodInfo PontoDeEntrada(MethodInfo inicio)
+    {
+        if (inicio.Name != "<Main>") return inicio;
+        return inicio.DeclaringType!
+            .GetMethods(BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic)
+            .FirstOrDefault(m => m != inicio && typeof(Task).IsAssignableFrom(m.ReturnType) && (m.Name == "<Main>$" || m.Name == "Main"))
+            ?? inicio;
     }
 
     [JSInvokable]

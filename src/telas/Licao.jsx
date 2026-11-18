@@ -21,6 +21,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
   const [fim, setFim] = useState(null);
   const duo = !!(licao?.py && licao?.cs);
   const PASSOS = ['Ideia', duo ? 'Lado a lado' : 'No código', 'Prática'];
+  const exemplo = licao?.exemplo || (licao?.py ? { linguagem: 'python', codigo: licao.py } : { linguagem: 'csharp', codigo: licao?.cs });
 
   useEffect(() => {
     prepararPython();
@@ -83,7 +84,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
     return (
       <>
         {cabecalho}
-        {duo ? <div className="duo"><Quadro linguagem="python" codigo={licao.py} /><Quadro linguagem="csharp" codigo={licao.cs} /></div> : <Quadro linguagem={licao.py ? 'python' : 'csharp'} codigo={licao.py || licao.cs} />}
+        {duo ? <div className="duo"><Quadro linguagem="python" codigo={licao.py} /><Quadro linguagem="csharp" codigo={licao.cs} /></div> : <Quadro linguagem={exemplo.linguagem} codigo={exemplo.codigo} />}
         <div className="texto">
           <p className="suave">{duo ? 'A mesma lógica nas duas. O que muda é a escrita:' : 'O que observar:'}</p>
           <ul>{licao.diferencas.map(([l, t]) => <li key={l}><strong>{l}:</strong> <Html como="span" html={t} /></li>)}</ul>

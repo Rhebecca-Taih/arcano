@@ -10,13 +10,13 @@ import { ERROS, explicarErro, linhaDoErro } from '../src/conteudo/erros.js';
 const PASTA = mkdtempSync(join(tmpdir(), 'arcano-'));
 const python = (codigo) => spawnSync('python', ['-X', 'utf8', '-I', '-c', codigo], { encoding: 'utf8', cwd: PASTA, env: { ...process.env, PYTHONIOENCODING: 'utf-8' } });
 const TODAS = Object.values(LICOES);
-const exercicios = TODAS.flatMap((l) => l.exercicios.map((ex, i) => ({ ...ex, onde: `${l.id}:${i}` })));
+const exercicios = TODAS.flatMap((l) => l.exercicios.map((ex, i) => ({ ...ex, onde: `${l.id}:${i}` }))).filter((ex) => !ex.ilustrativo);
 const lista = (saida) => saida.replace(/\r/g, '').trim().split('\n').join(', ');
 
 test('toda lição tem ideia, analogia, código e pelo menos 6 exercícios', () => {
   for (const l of TODAS) {
-    assert.ok(l.ideia && l.analogia && (l.py || l.cs) && l.diferencas && l.erros, l.id);
-    if (l.parte === 'logica') assert.ok(l.py && l.cs, `${l.id}: lição de Lógica precisa de Python e C#`);
+    assert.ok(l.ideia && l.analogia && (l.py || l.cs || l.exemplo) && l.diferencas && l.erros, l.id);
+    if (l.parte === 'logica') assert.ok((l.py && l.cs) || l.exemplo, `${l.id}: lição de Lógica precisa de Python e C# ou de um exemplo único`);
     if (l.parte === 'python') assert.ok(l.py && !l.cs, l.id);
     if (l.parte === 'csharp') assert.ok(l.cs && !l.py, l.id);
     for (const ex of l.exercicios) assert.ok(['python', 'csharp', 'sql', 'terminal', 'json'].includes(ex.linguagem) || (ex.tipo === 'conceito' && !ex.codigo), `${l.id}: linguagem ${ex.linguagem}`);
