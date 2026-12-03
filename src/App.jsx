@@ -2,10 +2,13 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as P from './progresso.js';
 import * as N from './nuvem.js';
-import { LICOES } from './conteudo/trilha.js';
+import { LICOES, ORDEM, TRILHA } from './conteudo/trilha.js';
 import Licao from './telas/Licao.jsx';
-import { ContextoPonte, ponteLigada } from './professor.js';
+import { ContextoPonte, enviarProgresso, ponteLigada } from './professor.js';
+import { montarResumo } from './resumo.js';
 import { Dicas, Inicio, Progresso, Treino, Trilha } from './telas/Telas.jsx';
+import { Checkup } from './telas/Carreira.jsx';
+import { novasConquistas, registrarCheckup } from './carreira.js';
 
 const ABAS = [['inicio', '✦', 'Início'], ['trilha', '☾', 'Trilha'], ['treino', '⌨', 'Treino'], ['dicas', '✎', 'Dicas'], ['progresso', '✧', 'Progresso']];
 const TITULOS = { inicio: ['Arcano', '⋆˚✮ lógica · python · c#'], trilha: ['Trilha', 'do básico ao avançado'], treino: ['Treino', 'escreva e rode à vontade'], dicas: ['Dicas', 'erros, símbolos e atalhos'], progresso: ['Progresso', 'seu, para levar para onde quiser'] };
@@ -68,8 +71,20 @@ export default function App() {
     }, 2500);
     return () => clearTimeout(t);
   }, [p.atualizadoEm, usuario]);
+  // Progresso no Oráculo: com a ponte ligada (só no PC), cada mudança vira a nota arcano-progresso.md.
+  useEffect(() => {
+    if (!ponte || !p.atualizadoEm) return;
+    const t = setTimeout(() => enviarProgresso(montarResumo(atual.current, P.diaDe(new Date()), { TRILHA, LICOES, ORDEM })), 2500);
+    return () => clearTimeout(t);
+  }, [p.atualizadoEm, ponte]);
 
   useEffect(() => { P.gravar(localStorage, p); }, [p]);
+  useEffect(() => {
+    const { novas } = novasConquistas(p, hoje);
+    if (!novas.length) return;
+    setP((x) => ({ ...novasConquistas(x, hoje).p, atualizadoEm: Date.now() }));
+    setAviso('Conquista: ' + novas.map((c) => c.icone + ' ' + c.nome).join(' · '));
+  }, [p, hoje]);
   useEffect(() => {
     const atualizarDia = () => { if (document.visibilityState === 'visible') setHoje(P.diaDe(new Date())); };
     document.addEventListener('visibilitychange', atualizarDia);
@@ -103,7 +118,7 @@ export default function App() {
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  const [titulo, sub] = sessao ? [sessao.modo === 'revisao' ? 'Revisão' : LICOES[sessao.licaoId].titulo, sessao.modo === 'revisao' ? `${sessao.itens.length} para fixar` : `${LICOES[sessao.licaoId].nomeParte} · ${LICOES[sessao.licaoId].nivel}`] : TITULOS[aba];
+  const [titulo, sub] = sessao ? (sessao.modo === 'checkup' ? ['Check-up técnico', 'raio-x do que você já sabe'] : [sessao.modo === 'revisao' ? 'Revisão' : LICOES[sessao.licaoId].titulo, sessao.modo === 'revisao' ? `${sessao.itens.length} para fixar` : `${LICOES[sessao.licaoId].nomeParte} · ${LICOES[sessao.licaoId].nivel}`]) : TITULOS[aba];
 
   return (
     <ContextoPonte.Provider value={ponte}>
@@ -116,12 +131,14 @@ export default function App() {
       </header>
       <main className="g">
         <div className="w">
-          {sessao ? (
+          {sessao?.modo === 'checkup' ? (
+            <Checkup aoSair={() => setSessao(null)} aoTerminar={(respostas) => { atualizar((x) => ({ ...P.marcarDia(x, hoje), carreira: registrarCheckup(x.carreira, respostas, hoje) })); setSessao(null); setAba('inicio'); setAviso('Mapa de níveis atualizado ◈'); }} />
+          ) : sessao ? (
             <Licao key={JSON.stringify(sessao)} {...sessao} BarraAcao={BarraAcao} aoVerErro={verErro} aoSair={() => setSessao(null)}
               aoResponder={(chave, acertou) => atualizar((x) => P.registrarResposta(x, chave, acertou, hoje))}
               aoConcluir={(id, nota) => atualizar((x) => P.concluirLicao(x, id, nota, hoje))} />
           ) : aba === 'inicio' ? (
-            <Inicio p={p} hoje={hoje} abrirLicao={abrirLicao} abrirRevisao={abrirRevisao} abrirDesafio={(d) => {
+            <Inicio p={p} hoje={hoje} abrirLicao={abrirLicao} abrirRevisao={abrirRevisao} abrirCheckup={() => setSessao({ modo: 'checkup' })} abrirDesafio={(d) => {
               setDesafio(d);
               setLinguagemTreino(d.linguagem);
               atualizar((x) => (x.treino[d.linguagem].startsWith(d.inicial) && d.inicial ? x : { ...x, treino: { ...x.treino, [d.linguagem]: d.inicial || x.treino[d.linguagem] } }));

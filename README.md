@@ -50,6 +50,7 @@ Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, co
 | Sincronização | login e progresso igual em todos os aparelhos | Progresso |
 | Progresso portátil | exportar e importar tudo num arquivo JSON | Progresso |
 | Professor no PC | explica a lição de outro jeito, responde dúvidas, dá pista no exercício de código sem entregar a resposta, revisa o código do Treino, cria desafios extras e procura padrões nos erros | Lição, Treino e Progresso |
+| Progresso no Obsidian | com a ponte ligada, o resumo do progresso vira uma nota Markdown no vault, atualizada a cada mudança | Computador |
 | Barra de símbolos | `>=`, `==`, `:`, parênteses, aspas e recuo com um toque, para estudar no celular | Editor e lacunas |
 
 ## ⋆˚✮ Destaques técnicos
@@ -153,12 +154,14 @@ $ npm run ponte
 
 A ponte atende em `http://127.0.0.1:47321`, aceita pedidos só do Arcano e chama o professor sem ferramentas, apenas para responder texto. Com ela ligada, aparecem no aplicativo os botões de explicar de outro jeito, perguntar sobre a lição, pedir dica no exercício de código, revisar o código do Treino, desafio extra e análise dos erros. No celular, o aplicativo segue completo, sem esses botões. Na primeira vez, o navegador pode pedir permissão para o site acessar a rede local.
 
+A ponte também mantém uma nota de progresso num vault do Obsidian. Poucos segundos depois de cada mudança de progresso, o aplicativo manda um resumo (XP total e do dia, dias seguidos e maior sequência, lições feitas por parte e nível, revisões do dia e as três próximas lições) e a ponte grava `estudos/programacao/arcano-progresso.md` dentro do vault, com frontmatter. O resumo leva apenas esses números e títulos de lição, e a nota é reescrita inteira a cada envio. A ponte localiza o vault subindo as pastas a partir da dela até encontrar uma pasta `Oraculo` com o arquivo `Oraculo.md`; para usar outro vault, defina a variável `ORACULO_VAULT` com o caminho da pasta dele (que precisa ter o `Oraculo.md`).
+
 #### ⋆ Testes
 
 | Comando | O que confere |
 | :--- | :--- |
-| `npm run teste` | regras do progresso (XP, sequência, revisão espaçada, junção entre aparelhos), os pedidos da ponte e o conteúdo de Python de todas as lições, executado no Python instalado |
-| `npm run teste:navegador` | o aplicativo inteiro no Edge sem janela, na largura de um celular, e o conteúdo de C# no compilador do aplicativo |
+| `npm run teste` | regras do progresso (XP, sequência, revisão espaçada, junção entre aparelhos), os pedidos da ponte, a nota de progresso (montagem, validação do resumo e gravação num vault temporário) e o conteúdo de Python de todas as lições, executado no Python instalado |
+| `npm run teste:navegador` | o aplicativo inteiro no Edge sem janela, na largura de um celular, o conteúdo de C# no compilador do aplicativo e o envio do resumo de progresso (no computador, com uma ponte simulada; com cara de celular, que nada é enviado) |
 | `npm run teste:professor` | com a ponte ligada, os botões do professor e as respostas do professor dentro do aplicativo |
 
 #### ⋆ Publicação

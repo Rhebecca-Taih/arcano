@@ -197,3 +197,69 @@ pre{margin:0;padding:12px 14px;overflow-x:auto;font-family:var(--f-mono);font-si
 .resposta-professor{width:100%;border:1px solid var(--roxo);background:var(--roxo-suave);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;overflow-wrap:anywhere}
 .resposta-professor pre{margin:0;padding:10px 12px;border-radius:10px;background:var(--codigo);border:1px solid var(--linha);font-family:var(--f-mono);font-size:13px;overflow-x:auto;white-space:pre}
 .erro-professor{color:var(--erro);font-size:14px}
+
+.mapa-topo{display:flex;justify-content:space-between;align-items:baseline;gap:4px 10px;flex-wrap:wrap}
+.mapa-topo small{font-size:12.5px}
+.mapa{position:relative;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,rgba(131,35,181,.28),transparent 60%),var(--painel)}
+.mapa::before{content:"";position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(1.5px 1.5px at 12% 22%,#fff8,transparent),radial-gradient(1px 1px at 78% 14%,#fff7,transparent),radial-gradient(1.5px 1.5px at 88% 64%,#deaaf9aa,transparent),radial-gradient(1px 1px at 22% 78%,#fff6,transparent),radial-gradient(1px 1px at 52% 92%,#deaaf988,transparent);animation:cintila 5s ease-in-out infinite alternate}
+.mapa-svg{display:block;width:min(100%,340px);margin:6px auto 4px;overflow:visible}
+.mapa-svg .anel{fill:none;stroke:var(--linha);stroke-dasharray:3 5}
+.mapa-svg .raio{stroke:var(--linha);stroke-width:1}
+.mapa-svg .forma{stroke:var(--lavanda);stroke-width:1.5;stroke-linejoin:round;transform-origin:center;animation:cresce .9s cubic-bezier(.2,.9,.3,1.2) both}
+.mapa-svg .nucleo{animation:pulsa 3.2s ease-in-out infinite;transform-origin:center}
+.mapa-svg .estrela{animation:surge .6s ease-out both;animation-delay:var(--atraso)}
+.mapa-svg .brilho{filter:drop-shadow(0 0 6px currentColor);opacity:.85}
+.mapa-nome{fill:var(--texto);font-size:11px;font-weight:600;font-family:var(--f-texto)}
+.mapa-legenda{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:6px 0 14px}
+.mapa-item{display:grid;grid-template-columns:10px 1fr auto;align-items:center;gap:2px 8px;font-size:14px;font-weight:600;padding:8px 10px;border-radius:12px;background:var(--painel2);border:1px solid var(--linha)}
+.mapa-item i{width:10px;height:10px;border-radius:50%;box-shadow:0 0 8px currentColor}
+.mapa-item small{grid-column:2/4;color:var(--suave);font-size:12px;font-weight:500}
+.barrinhas{display:inline-flex;gap:3px}
+.barrinhas b{width:14px;height:6px;border-radius:3px;background:var(--linha)}
+.barrinhas b.on{background:var(--c);box-shadow:0 0 6px var(--c)}
+.cartao .btn.cheio{margin-top:4px}
+
+.missao-lista{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:8px}
+.missao-lista li{display:flex;align-items:center;gap:10px;font-size:15px}
+.missao-lista .check{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--linha);display:grid;place-items:center;font-size:13px;flex:none;transition:all .3s}
+.missao-lista li.feito{color:var(--suave);text-decoration:line-through;text-decoration-color:var(--linha)}
+.missao-lista li.feito .check{background:var(--ok);border-color:var(--ok);color:#06140c;transform:scale(1.05)}
+.missao.completa{border-color:var(--ok);box-shadow:0 0 0 1px var(--ok) inset,0 10px 30px -18px var(--ok)}
+.missao-ok{margin-top:10px;color:var(--ok);font-weight:600}
+
+.heat{display:flex;gap:3px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.heat-col{display:flex;flex-direction:column;gap:3px}
+.heat i,.heat-leg i{width:11px;height:11px;border-radius:3px;display:block;background:var(--painel2);border:1px solid var(--linha)}
+.heat .h-1{background:transparent}
+.heat .h1,.heat-leg .h1{background:#3b1856}.heat .h2,.heat-leg .h2{background:#5d2185}.heat .h3,.heat-leg .h3{background:#8323b5}.heat .h4,.heat-leg .h4{background:#deaaf9;box-shadow:0 0 6px #deaaf9}
+.heat-leg{display:flex;align-items:center;gap:4px;font-size:11.5px;margin-top:6px;justify-content:flex-end}
+:root[data-theme="light"] .heat .h1,:root[data-theme="light"] .heat-leg .h1{background:#e9d3fa}
+:root[data-theme="light"] .heat .h2,:root[data-theme="light"] .heat-leg .h2{background:#c793ec}
+
+.conq-grade{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.conq{border:1px solid var(--linha);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;background:var(--painel2)}
+.conq b{font-size:13px;line-height:1.25}
+.conq small{font-size:11px;color:var(--suave);line-height:1.3}
+.conq-ico{font-size:22px;line-height:1.3}
+.conq.ganha{border-color:var(--lavanda);background:linear-gradient(160deg,var(--roxo-suave),var(--painel2));animation:revela .7s ease-out both}
+.conq.ganha .conq-ico{filter:drop-shadow(0 0 8px var(--lavanda))}
+.conq.trancada{opacity:.55;filter:grayscale(.6)}
+
+.checkup{display:flex;flex-direction:column;gap:14px}
+.pergunta{white-space:pre-wrap;font-size:17px;margin:10px 0 14px;line-height:1.5}
+.opcoes{display:flex;flex-direction:column;gap:8px}
+.opcao{text-align:left;border:1.5px solid var(--linha);background:var(--painel2);border-radius:13px;padding:12px 14px;min-height:48px;transition:border-color .2s,background .2s}
+.opcao:not(:disabled):hover{border-color:var(--lavanda)}
+.opcao.certa{border-color:var(--ok);background:var(--okfundo)}
+.opcao.errada{border-color:var(--erro);background:var(--errofundo)}
+.opcao.apagada{opacity:.5}
+.explica{margin-top:12px;padding:12px 14px;border-radius:12px;font-size:14.5px;line-height:1.55}
+.explica.ok{background:var(--okfundo)}.explica.nao{background:var(--errofundo)}
+
+@keyframes cresce{from{transform:scale(.2);opacity:0}to{transform:scale(1);opacity:1}}
+@keyframes pulsa{0%,100%{transform:scale(1);opacity:.85}50%{transform:scale(1.12);opacity:1}}
+@keyframes surge{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@keyframes cintila{from{opacity:.4}to{opacity:1}}
+@keyframes revela{0%{transform:scale(.6) rotate(-8deg);opacity:0}70%{transform:scale(1.06)}100%{transform:none;opacity:1}}
+@media (prefers-reduced-motion:reduce){.mapa::before,.mapa-svg .forma,.mapa-svg .nucleo,.mapa-svg .estrela,.conq.ganha{animation:none}}
+@media (max-width:380px){.conq-grade{grid-template-columns:repeat(2,minmax(0,1fr))}.mapa-legenda{grid-template-columns:1fr}}

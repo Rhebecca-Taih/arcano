@@ -6,12 +6,13 @@ import { desafioDoDia, paraRevisar, somarDias } from '../progresso.js';
 import { AjudaProfessor, CartaoErro, Editor, Html, NOME_LINGUAGEM } from '../componentes.jsx';
 import { prepararCsharp, prepararPython, rodar } from '../executar/executar.js';
 import * as N from '../nuvem.js';
+import { Conquistas, Constancia, MapaNiveis, Missao } from './Carreira.jsx';
 
 // ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
 // INÍCIO
 // ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆ ⋆⭒˚.⋆
 
-export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio }) {
+export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio, abrirCheckup }) {
   const feitas = ORDEM.filter((id) => p.licoes[id]?.feita).length;
   const proxima = ORDEM.find((id) => !p.licoes[id]?.feita);
   const revisar = paraRevisar(p, hoje);
@@ -34,6 +35,8 @@ export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio }) {
           <p className="suave">Agora é revisar, treinar e encarar o desafio do dia.</p>
         </div>
       )}
+      <Missao p={p} hoje={hoje} proxima={proxima} revisar={revisar} />
+      <MapaNiveis p={p} aoCheckup={abrirCheckup} />
       <div className="numeros">
         <div className="num"><b>{p.sequencia}</b><span>dias seguidos</span></div>
         <div className="num"><b>{xpHoje}</b><span>XP hoje</span></div>
@@ -51,6 +54,8 @@ export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio }) {
         <p>{desafio.texto}</p>
         <button className="btn fantasma peq" onClick={() => abrirDesafio(desafio)}>Abrir no Treino</button>
       </div>
+      <Constancia p={p} hoje={hoje} />
+      <Conquistas p={p} />
     </>
   );
 }

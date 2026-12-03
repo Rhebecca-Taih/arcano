@@ -30,5 +30,15 @@ export async function pedirAoProfessor(acao, dados) {
   return corpo.texto;
 }
 
+// Manda o resumo do progresso para a ponte gravar a nota no Oráculo. Falha em silêncio: é um extra do PC.
+export async function enviarProgresso(resumo) {
+  try {
+    const r = await fetch(`${PONTE}/progresso`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(resumo) });
+    return r.ok;
+  } catch {
+    return false;
+  }
+}
+
 export const ContextoPonte = createContext(false);
 export const usePonte = () => useContext(ContextoPonte);

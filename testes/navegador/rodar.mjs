@@ -11,7 +11,10 @@ const dist = join(aqui, '..', '..', 'dist');
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.dat': 'application/octet-stream', '.dll': 'application/octet-stream', '.pdb': 'application/octet-stream' };
 const LIMITE_MS = 240000;
 const MODO_PROFESSOR = process.argv.includes('--professor');
-const ROTEIRO = MODO_PROFESSOR ? 'autoteste-professor.js' : 'autoteste.js';
+const MODO_NOTA = process.argv.includes('--nota');
+const CELULAR = process.argv.includes('--celular');
+const ROTEIRO = MODO_PROFESSOR ? 'autoteste-professor.js' : MODO_NOTA ? 'autoteste-nota.js' : 'autoteste.js';
+const UA_CELULAR = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Mobile Safari/537.36';
 
 let terminar;
 const resultado = new Promise((r) => { terminar = r; });
@@ -46,7 +49,7 @@ servidor.listen(MODO_PROFESSOR ? 4173 : 0, '127.0.0.1', async () => {
   const { port } = servidor.address();
   const edge = ['C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe', 'C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe'].find(existsSync);
   const perfil = await mkdtemp(join(tmpdir(), 'arcano-teste-'));
-  const navegador = spawn(edge, ['--headless=new', '--disable-gpu', `--user-data-dir=${perfil}`, '--window-size=390,844', '--remote-debugging-port=0', `http://127.0.0.1:${port}/`], { stdio: 'ignore' });
+  const navegador = spawn(edge, ['--headless=new', '--disable-gpu', `--user-data-dir=${perfil}`, '--window-size=390,844', '--remote-debugging-port=0', ...(CELULAR ? [`--user-agent=${UA_CELULAR}`] : []), `http://127.0.0.1:${port}/`], { stdio: 'ignore' });
   const relogio = setTimeout(() => terminar(`FALHA tempo esgotado (${LIMITE_MS / 1000}s)\nÚltimos passos:\n${progresso.slice(-5).join('\n')}`), LIMITE_MS);
   const texto = await resultado;
   clearTimeout(relogio);

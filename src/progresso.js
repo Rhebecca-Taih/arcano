@@ -1,3 +1,5 @@
+import { mesclarCarreira } from './carreira.js';
+
 export const VERSAO = 1;
 export const CHAVE = 'arcano-progresso';
 export const NOTA_MINIMA = 70;
@@ -8,14 +10,15 @@ export const diaDe = (data) => new Date(data.getTime() - data.getTimezoneOffset(
 export const somarDias = (dia, n) => diaDe(new Date(new Date(dia + 'T12:00:00').getTime() + n * DIA));
 
 export function novoProgresso() {
-  return { versao: VERSAO, atualizadoEm: 0, xp: 0, sequencia: 0, melhorSequencia: 0, ultimoDia: null, licoes: {}, revisao: {}, dominadas: {}, dias: {}, treino: { python: 'nome = "Arcano"\nprint(f"Olá, {nome} ⋆˚✮")\n', csharp: 'string nome = "Arcano";\nConsole.WriteLine($"Olá, {nome} ⋆˚✮");\n' } };
+  return { versao: VERSAO, atualizadoEm: 0, xp: 0, sequencia: 0, melhorSequencia: 0, ultimoDia: null, licoes: {}, revisao: {}, dominadas: {}, dias: {}, carreira: { checkups: [], conquistas: {} }, treino: { python: 'nome = "Arcano"\nprint(f"Olá, {nome} ⋆˚✮")\n', csharp: 'string nome = "Arcano";\nConsole.WriteLine($"Olá, {nome} ⋆˚✮");\n' } };
 }
 
 export function validar(dados) {
   if (!dados || typeof dados !== 'object' || dados.versao !== VERSAO) return null;
   if (typeof dados.xp !== 'number' || typeof dados.licoes !== 'object' || typeof dados.revisao !== 'object') return null;
   const base = novoProgresso();
-  return { ...base, ...dados, treino: { ...base.treino, ...(dados.treino || {}) }, dias: { ...(dados.dias || {}) }, dominadas: { ...(dados.dominadas || {}) } };
+  const carreira = dados.carreira && typeof dados.carreira === 'object' ? { checkups: Array.isArray(dados.carreira.checkups) ? dados.carreira.checkups : [], conquistas: { ...(dados.carreira.conquistas || {}) } } : base.carreira;
+  return { ...base, ...dados, treino: { ...base.treino, ...(dados.treino || {}) }, dias: { ...(dados.dias || {}) }, dominadas: { ...(dados.dominadas || {}) }, carreira };
 }
 
 export function marcarDia(p, hoje) {
@@ -91,6 +94,7 @@ export function mesclar(a, b) {
     revisao,
     dominadas,
     dias,
+    carreira: mesclarCarreira(a.carreira, b.carreira),
   };
 }
 

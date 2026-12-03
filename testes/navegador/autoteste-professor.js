@@ -1,3 +1,9 @@
+// A ponte de verdade aceita esta origem: o resumo do perfil de teste não pode sobrescrever a nota real do Oráculo.
+const fetchOriginal = window.fetch.bind(window);
+window.fetch = (url, opcoes) => (String(url).endsWith(':47321/progresso')
+  ? Promise.resolve(new Response('{"ok":true}', { status: 200, headers: { 'content-type': 'application/json' } }))
+  : fetchOriginal(url, opcoes));
+
 (async () => {
   const log = [];
   const espera = (ms) => new Promise((r) => setTimeout(r, ms));

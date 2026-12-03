@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "csharp": "node scripts/csharp.mjs",
     "teste": "node --test testes/",
-    "teste:navegador": "vite build && node testes/navegador/rodar.mjs",
+    "teste:navegador": "vite build && node testes/navegador/rodar.mjs && node testes/navegador/rodar.mjs --nota && node testes/navegador/rodar.mjs --nota --celular",
     "ponte": "node ponte/ponte.mjs",
     "teste:professor": "vite build && node testes/navegador/rodar.mjs --professor"
   },
