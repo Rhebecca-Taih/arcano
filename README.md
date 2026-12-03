@@ -1,4 +1,6 @@
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=100&color=0:000000,100:8323b5&section=header&text=%E2%8B%86%CB%9A%CB%96%C2%B0Arcano%E2%8B%86%CB%9A%CB%96%C2%B0&fontSize=18&fontColor=deaaf9&fontAlignY=34" alt="Arcano"/>
+<div align="center">
+  <img src="./assets/readme/cabecalho.svg" width="100%" alt="Arcano"/>
+</div>
 
 <div align="center">
   <font size="4" color="#8323B5"><b>⋆.˚✮𖹭✮˚.⋆ VISÃO GERAL ⋆.˚✮𖹭✮˚.⋆</b></font>
@@ -29,11 +31,11 @@
 
 <br>
 
-## ⋆˚✮ Contexto
+## <img src="./assets/readme/titulo-contexto.svg" width="100%" alt="⋆˚✮ Contexto"/>
 
 Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, com a mesma ideia explicada duas vezes. O Arcano parte da lógica: cada lição apresenta o conceito em português, com uma analogia, e mostra como Python e C# escrevem a mesma coisa. A prática vem logo em seguida, com exercícios curtos de tipos diferentes e um editor em que o código roda dentro do próprio navegador, sem instalar nada. Os erros aparecem como cada linguagem os escreve, em inglês, acompanhados da tradução e do significado, para que as mensagens reais fiquem familiares desde o começo.
 
-## ⋆˚✮ Funcionalidades
+## <img src="./assets/readme/titulo-funcionalidades.svg" width="100%" alt="⋆˚✮ Funcionalidades"/>
 
 | Recurso | O que faz | Onde |
 | :--- | :--- | :--- |
@@ -53,7 +55,7 @@ Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, co
 | Progresso no Obsidian | com a ponte ligada, o resumo do progresso vira uma nota Markdown no vault, atualizada a cada mudança | Computador |
 | Barra de símbolos | `>=`, `==`, `:`, parênteses, aspas e recuo com um toque, para estudar no celular | Editor e lacunas |
 
-## ⋆˚✮ Destaques técnicos
+## <img src="./assets/readme/titulo-destaques-tecnicos.svg" width="100%" alt="⋆˚✮ Destaques técnicos"/>
 
 - **Python no navegador:** o interpretador CPython compilado para WebAssembly (Pyodide) roda num Web Worker, separado da tela. A interface continua respondendo durante a execução, e um programa que passa do tempo limite é interrompido enquanto o aplicativo segue disponível. Módulos fora do núcleo, como o `sqlite3`, são carregados conforme os `import` do código, e `asyncio.run` funciona como num terminal.
 - **C# no navegador:** o compilador oficial do C# (Roslyn) roda em .NET WebAssembly dentro de um iframe isolado. O código de quem estuda é compilado na hora, com as mesmas mensagens de erro do compilador usado no Visual Studio. Antes de compilar, o código é reescrito para contar as repetições de laços e funções, o que transforma um laço infinito numa mensagem explicada, e a leitura do teclado passa a vir da caixa de entrada da tela.
@@ -63,7 +65,7 @@ Aprender duas linguagens ao mesmo tempo costuma virar duas trilhas separadas, co
 - **Teste de ponta a ponta:** um navegador sem janela, na largura de um celular, percorre o aplicativo inteiro (lição completa, todos os tipos de exercício, Treino nas duas linguagens, erros, Dicas e Progresso) e confere que nenhuma tela rola para o lado.
 - **Aplicativo instalável:** PWA com ícone próprio, tema escuro e claro conforme o sistema e uso offline depois da primeira visita.
 
-## ⋆˚✮ Aprofundamento do Projeto
+## <img src="./assets/readme/titulo-aprofundamento-do-projeto.svg" width="100%" alt="⋆˚✮ Aprofundamento do Projeto"/>
 
 ### ✮ Como funciona
 
@@ -174,14 +176,16 @@ $ npm run build
 $ npx wrangler deploy
 ```
 
-## ⋆˚✮ Stack
+## <img src="./assets/readme/titulo-stack.svg" width="100%" alt="⋆˚✮ Stack"/>
 
 `React 18` · `Vite 5` · `Pyodide` · `.NET 10 WebAssembly` · `Roslyn` · `Supabase` · `Cloudflare Workers` · `PWA`
 
-## ⋆˚✮ Autora
+## <img src="./assets/readme/titulo-autora.svg" width="100%" alt="⋆˚✮ Autora"/>
 
 Feito por [Rhebecca Santos](https://linkedin.com/in/rhebecca-tainara)
 
 <sub>Licença em [LICENSE](./LICENSE)</sub>
 
-<img width="100%" src="https://capsule-render.vercel.app/api?type=waving&height=100&color=0:8323b5,100:000000&section=footer" alt=""/>
+<div align="center">
+  <img src="./assets/readme/rodape.svg" width="100%" alt="Feito com amor por Rhebecca"/>
+</div>
