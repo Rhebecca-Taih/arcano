@@ -59,7 +59,7 @@ export function MapaNiveis({ p, aoCheckup }) {
           </div>
         ))}
       </div>
-      <button className="btn cheio" onClick={aoCheckup}>{ultimo ? 'Refazer o check-up' : 'Fazer o check-up técnico'} ◈</button>
+      <button className="botao cheio" onClick={aoCheckup}>{ultimo ? 'Refazer o check-up' : 'Fazer o check-up técnico'} ◈</button>
     </div>
   );
 }
@@ -88,7 +88,7 @@ export function Constancia({ p, hoje }) {
     <div className="cartao">
       <div className="mapa-topo">
         <span className="rotulo">✧ Constância</span>
-        <small className="suave">{total} dia{total === 1 ? '' : 's'} estudados · recorde {p.melhorSequencia || 0} seguidos</small>
+        <small className="suave">{total === 1 ? '1 dia estudado' : `${total} dias estudados`} · recorde {p.melhorSequencia || 0} seguidos</small>
       </div>
       <div className="heat" role="img" aria-label={`Dias estudados nas últimas 26 semanas: ${total}`}>
         {colunas.map((col, k) => (
@@ -156,8 +156,8 @@ export function Checkup({ aoTerminar, aoSair }) {
             </div>
           ))}
         </div>
-        <button className="btn cheio" onClick={() => aoTerminar(respostas)}>Salvar e ver o mapa ◈</button>
-        <button className="btn fantasma" onClick={aoSair}>Sair sem salvar</button>
+        <button className="botao cheio" onClick={() => aoTerminar(respostas)}>Salvar e ver o mapa ◈</button>
+        <button className="botao fantasma" onClick={aoSair}>Sair sem salvar</button>
       </div>
     );
   }
@@ -186,7 +186,7 @@ export function Checkup({ aoTerminar, aoSair }) {
           </div>
         )}
       </div>
-      {escolha != null && <button className="btn cheio" onClick={proxima}>{i + 1 < lista.length ? 'Próxima' : 'Ver resultado'}</button>}
+      {escolha != null && <button className="botao cheio" onClick={proxima}>{i + 1 < lista.length ? 'Próxima' : 'Ver resultado'}</button>}
     </div>
   );
 }

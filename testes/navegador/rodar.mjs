@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const aqui = dirname(fileURLToPath(import.meta.url));
 const dist = join(aqui, '..', '..', 'dist');
-const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.dat': 'application/octet-stream', '.dll': 'application/octet-stream', '.pdb': 'application/octet-stream' };
+const TIPOS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.dat': 'application/octet-stream', '.dll': 'application/octet-stream', '.pdb': 'application/octet-stream' };
 const LIMITE_MS = 240000;
 const MODO_PROFESSOR = process.argv.includes('--professor');
 const MODO_NOTA = process.argv.includes('--nota');
@@ -32,6 +32,10 @@ const servidor = createServer(async (req, res) => {
   }
   if (url.pathname.startsWith('/__conteudo/')) {
     res.writeHead(200, { 'content-type': TIPOS['.js'] }).end(await readFile(join(aqui, '..', '..', 'src', 'conteudo', url.pathname.slice(12).replace(/[^a-z0-9.-]/gi, ''))));
+    return;
+  }
+  if (url.pathname.startsWith('/__dados/')) {
+    res.writeHead(200, { 'content-type': 'application/octet-stream' }).end(await readFile(join(aqui, 'dados', url.pathname.slice(9).replace(/[^a-z0-9.-]/gi, ''))));
     return;
   }
   if (url.pathname === '/__autoteste.js') {

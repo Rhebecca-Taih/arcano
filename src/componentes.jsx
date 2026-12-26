@@ -183,7 +183,7 @@ export function AjudaProfessor({ rotulo, acao, dados, comPergunta }) {
       {comPergunta && (
         <textarea className="pergunta-professor" rows={2} value={pergunta} onChange={(e) => setPergunta(e.target.value)} placeholder="Escreva a sua dúvida sobre esta lição" aria-label="Pergunta para o professor" />
       )}
-      <button type="button" className="btn fantasma peq" disabled={estado.fase === 'pensando' || (comPergunta && !pergunta.trim())} onClick={pedir}>✦ {rotulo}</button>
+      <button type="button" className="botao fantasma peq" disabled={estado.fase === 'pensando' || (comPergunta && !pergunta.trim())} onClick={pedir}>✦ {rotulo}</button>
       {estado.fase === 'pensando' && <p className="suave" role="status">O professor está pensando…</p>}
       {estado.texto && estado.fase !== 'pensando' && (
         <div className="resposta-professor" role="status">

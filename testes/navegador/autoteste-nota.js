@@ -33,12 +33,11 @@
     const resumos = () => pedidos.filter((x) => x.rota === '/progresso' && x.metodo === 'POST').map((x) => JSON.parse(x.corpo));
 
     try {
-      await ate(() => document.querySelector('.hero'));
+      await ate(() => document.querySelector('.hero-card'));
       await espera(500);
       ok(resumos().length === 0, 'sem mudança de progresso, nada é mandado');
 
       await clicar('Começar');
-      await clicar('Ver no código');
       await clicar('Praticar');
       for (const linha of ['preco = 50', 'desconto = preco * 0.1', 'final = preco - desconto', 'print(final)']) {
         const b = [...document.querySelectorAll('.cod-linha')].find((x) => x.textContent === linha && !x.disabled);

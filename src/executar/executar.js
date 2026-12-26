@@ -1,3 +1,5 @@
+import { programaSql, rodarJs } from './extras.js';
+
 const LIMITE_PYTHON_MS = 8000;
 const SIMBOLOS = [[/≥/g, '>='], [/≤/g, '<='], [/≠/g, '!='], [/[“”]/g, '"'], [/[‘’]/g, "'"]];
 export const normalizar = (texto) => SIMBOLOS.reduce((s, [r, v]) => s.replace(r, v), texto);
@@ -132,6 +134,15 @@ const limparPython = (erro) => {
 const comparar = (a, b) => a.replace(/\r/g, '').trimEnd() === b.replace(/\r/g, '').trimEnd();
 
 export async function rodar(linguagem, codigo, opcoes = {}) {
+  if (linguagem === 'sql') {
+    const r = await rodarPython(programaSql(normalizar(codigo)));
+    const erro = limparPython(r.erro)?.replace(/^line \d+: /, '').replace(/^sqlite3\.\w+Error: /, 'Erro no SQL: ') || null;
+    return { linguagem, saida: r.saida || '', erro, testes: [], passou: !r.erro };
+  }
+  if (linguagem === 'js' || linguagem === 'javascript') {
+    const r = await rodarJs(normalizar(codigo));
+    return { linguagem: 'js', saida: r.saida, erro: r.erro, testes: [], passou: !r.erro };
+  }
   if (linguagem === 'python') {
     const r = await rodarPython(codigo, opcoes);
     const testes = (r.testes || []).map((t) => ({ ...t, erro: limparPython(t.erro) }));

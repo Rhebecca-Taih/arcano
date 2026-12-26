@@ -11,10 +11,10 @@ const embaralhar = (n) => {
   return v.every((x, i) => x === i) ? v.reverse() : v;
 };
 
-export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, aoSair, aoVerErro, BarraAcao }) {
+export default function Licao({ modo, licaoId, itens, inicio, aoResponder, aoConcluir, aoSair, aoVerErro, BarraAcao }) {
   const licao = licaoId ? LICOES[licaoId] : null;
   const lista = useMemo(() => itens || licao.exercicios.map((_, i) => ({ licaoId, indice: i })), [itens, licao, licaoId]);
-  const [passo, setPasso] = useState(modo === 'revisao' ? 2 : 0);
+  const [passo, setPasso] = useState(modo === 'revisao' ? 2 : inicio ?? 0);
   const [atual, setAtual] = useState(0);
   const [resultados, setResultados] = useState([]);
   const [respondido, setRespondido] = useState(null);
@@ -55,14 +55,14 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
     return (
       <>
         {cabecalho}
-        <div className="ex final">
+        <div className="exerc final">
           <div className="grande">{fim.nota}%</div>
           <p>{fim.certas} de {resultados.length} certas{modo === 'licao' && fim.nota >= NOTA_MINIMA && <> · <span className="xp-ganho">lição concluída</span></>}</p>
           <p className="suave">{modo === 'revisao' ? 'O que acertou volta mais tarde, com intervalo maior; o que errou volta amanhã.' : fim.nota >= NOTA_MINIMA ? 'Os erros voltam na revisão, para fixar. ⋆˚✮' : `Com ${NOTA_MINIMA}% a lição fica concluída. Os erros voltam na revisão.`}</p>
         </div>
         <BarraAcao>
-          {modo === 'licao' && <button className="btn fantasma" onClick={() => { setPasso(2); setAtual(0); setResultados([]); setRespondido(null); setFim(null); }}>Refazer a prática</button>}
-          <button className="btn" onClick={aoSair}>Concluir</button>
+          {modo === 'licao' && <button className="botao fantasma" onClick={() => { setPasso(2); setAtual(0); setResultados([]); setRespondido(null); setFim(null); }}>Refazer a prática</button>}
+          <button className="botao" onClick={aoSair}>Concluir</button>
         </BarraAcao>
       </>
     );
@@ -78,7 +78,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
         </div>
         <AjudaProfessor rotulo="Explicar de outro jeito" acao="explicar" dados={dadosLicao} />
         <AjudaProfessor rotulo="Perguntar ao professor" acao="perguntar" dados={dadosLicao} comPergunta />
-        <BarraAcao><button className="btn" onClick={() => setPasso(1)}>Ver no código →</button></BarraAcao>
+        <BarraAcao><button className="botao" onClick={() => setPasso(1)}>Ver no código →</button></BarraAcao>
       </>
     );
   }
@@ -97,8 +97,8 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
           {licao.erros.map(([s, t]) => <div key={s + t}><b>{s}</b><Html como="span" html={t} /></div>)}
         </div>
         <BarraAcao>
-          <button className="btn fantasma" onClick={() => setPasso(0)}>← Ideia</button>
-          <button className="btn" onClick={() => setPasso(2)}>Praticar →</button>
+          <button className="botao fantasma" onClick={() => setPasso(0)}>← Ideia</button>
+          <button className="botao" onClick={() => setPasso(2)}>Praticar →</button>
         </BarraAcao>
       </>
     );
@@ -107,7 +107,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
   return (
     <>
       {cabecalho}
-      <div className="ex" key={`${item.licaoId}:${item.indice}:${atual}`}>
+      <div className="exerc" key={`${item.licaoId}:${item.indice}:${atual}`}>
         <div className="pontos">{lista.map((_, k) => <i key={k} className={k < resultados.length ? (resultados[k] ? 'ok' : 'mal') : k === atual ? 'agora' : ''} />)}</div>
         <div className="tipo">✦ {ex.titulo}{modo === 'revisao' && <span className="suave" style={{ textTransform: 'none', letterSpacing: 0, fontWeight: 500 }}>· {LICOES[item.licaoId].titulo}</span>}</div>
         <Html className="enunciado" html={ex.enunciado} />
@@ -124,7 +124,7 @@ export default function Licao({ modo, licaoId, itens, aoResponder, aoConcluir, a
 
 function Exercicio(props) {
   const { ex, respondido, proximo, ultimo, BarraAcao } = props;
-  const avancar = respondido && <BarraAcao><button className="btn" onClick={proximo}>{ultimo ? 'Ver resultado' : 'Próximo →'}</button></BarraAcao>;
+  const avancar = respondido && <BarraAcao><button className="botao" onClick={proximo}>{ultimo ? 'Ver resultado' : 'Próximo →'}</button></BarraAcao>;
   const Corpo = { prever: Opcoes, traduzir: Opcoes, conceito: Opcoes, lacuna: Lacuna, erro: AcharErro, ordenar: Ordenar, codigo: Codigo }[ex.tipo];
   return <><Corpo {...props} />{avancar}</>;
 }
@@ -166,7 +166,7 @@ function Lacuna({ ex, respondido, responder, BarraAcao }) {
         )))}</pre>
       </div>
       {!respondido && <Teclas lista={TECLAS_LACUNA} solta />}
-      {!respondido && <BarraAcao><button className="btn" disabled={valores.some((v) => !v.trim())} onClick={() => responder(ex.respostas.every((_, k) => certo(k)), ex.porque)}>Conferir</button></BarraAcao>}
+      {!respondido && <BarraAcao><button className="botao" disabled={valores.some((v) => !v.trim())} onClick={() => responder(ex.respostas.every((_, k) => certo(k)), ex.porque)}>Conferir</button></BarraAcao>}
     </>
   );
 }
@@ -205,8 +205,8 @@ function Ordenar({ ex, respondido, responder, BarraAcao }) {
         </div>
       )}
       {!respondido && <BarraAcao>
-        <button className="btn fantasma" disabled={!montagem.length} onClick={() => setMontagem([])}>Limpar</button>
-        <button className="btn" disabled={montagem.length < ex.linhas.length} onClick={() => responder(montagem.every((k, pos) => certa(k, pos)), ex.porque)}>Conferir</button>
+        <button className="botao fantasma" disabled={!montagem.length} onClick={() => setMontagem([])}>Limpar</button>
+        <button className="botao" disabled={montagem.length < ex.linhas.length} onClick={() => responder(montagem.every((k, pos) => certa(k, pos)), ex.porque)}>Conferir</button>
       </BarraAcao>}
     </>
   );
@@ -241,8 +241,8 @@ function Codigo({ ex, respondido, responder, aoVerErro, BarraAcao }) {
     <>
       <Editor id="editor-exercicio" linguagem={ex.linguagem} valor={codigo} aoMudar={setCodigo} aoRodar={() => executar(false)} rodando={rodando} resultado={resultado} aoVerErro={aoVerErro}
         botoes={<>
-          <button className="btn fantasma peq" disabled={rodando} onClick={() => executar(false)}>▶ Rodar</button>
-          <button className="btn peq" disabled={rodando || !!respondido} onClick={() => executar(true)}>✓ Testar</button>
+          <button className="botao fantasma peq" disabled={rodando} onClick={() => executar(false)}>▶ Rodar</button>
+          <button className="botao peq" disabled={rodando || !!respondido} onClick={() => executar(true)}>✓ Testar</button>
         </>} />
       {resultado?.testado && !resultado.erro && ex.linguagem === 'python' && (
         <div className="testes">
@@ -270,8 +270,8 @@ function Codigo({ ex, respondido, responder, aoVerErro, BarraAcao }) {
         </div>
       )}
       {!respondido && <BarraAcao>
-        <button className="btn fantasma" disabled={dicas >= total} onClick={() => setDicas((d) => d + 1)}>{dicas === total - 1 ? 'Ver resposta' : 'Pedir dica'}</button>
-        <button className="btn fantasma" onClick={() => responder(false, 'Sem problema: este volta na revisão.')}>Pular</button>
+        <button className="botao fantasma" disabled={dicas >= total} onClick={() => setDicas((d) => d + 1)}>{dicas === total - 1 ? 'Ver resposta' : 'Pedir dica'}</button>
+        <button className="botao fantasma" onClick={() => responder(false, 'Sem problema: este volta na revisão.')}>Pular</button>
       </BarraAcao>}
     </>
   );

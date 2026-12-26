@@ -26,7 +26,7 @@ export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio, abrirC
           <h2>{LICOES[proxima].titulo}</h2>
           <p className="suave">{LICOES[proxima].nomeParte} · {LICOES[proxima].nivel} · {LICOES[proxima].exercicios.length} exercícios</p>
           <div className="trilho" aria-label={`${feitas} de ${TOTAL_ITENS} lições`}><i style={{ width: `${(feitas / TOTAL_ITENS) * 100}%` }} /></div>
-          <button className="btn cheio" onClick={() => abrirLicao(proxima)}>{p.licoes[proxima] ? 'Continuar' : 'Começar'} ⋆˚✮</button>
+          <button className="botao cheio" onClick={() => abrirLicao(proxima)}>{p.licoes[proxima] ? 'Continuar' : 'Começar'} ⋆˚✮</button>
         </div>
       ) : (
         <div className="hero">
@@ -46,13 +46,13 @@ export function Inicio({ p, hoje, abrirLicao, abrirRevisao, abrirDesafio, abrirC
         <div className="cartao">
           <span className="rotulo">↻ Revisão de hoje</span>
           <p>{revisar.length} exercício{revisar.length > 1 ? 's' : ''} que você errou volta{revisar.length > 1 ? 'm' : ''} hoje, para fixar.</p>
-          <button className="btn fantasma peq" onClick={abrirRevisao}>Revisar agora</button>
+          <button className="botao fantasma peq" onClick={abrirRevisao}>Revisar agora</button>
         </div>
       )}
       <div className="cartao destaque">
         <span className="rotulo">✦ Desafio do dia · {desafio.linguagem === 'python' ? 'Python' : 'C#'}</span>
         <p>{desafio.texto}</p>
-        <button className="btn fantasma peq" onClick={() => abrirDesafio(desafio)}>Abrir no Treino</button>
+        <button className="botao fantasma peq" onClick={() => abrirDesafio(desafio)}>Abrir no Treino</button>
       </div>
       <Constancia p={p} hoje={hoje} />
       <Conquistas p={p} />
@@ -118,7 +118,7 @@ export function Treino({ p, linguagem, setLinguagem, salvarTreino, desafio, aoVe
       <p className="suave" style={{ fontSize: 14 }}>Espaço livre para testar código. O que estiver aqui fica salvo.</p>
       <Editor id="editor-treino" linguagem={linguagem} valor={p.treino[linguagem]} aoMudar={(v) => salvarTreino(linguagem, v)} aoRodar={executar} rodando={rodando} resultado={resultado} aoVerErro={aoVerErro}
         comEntrada entrada={entrada} aoMudarEntrada={setEntrada}
-        botoes={<button className="btn peq" disabled={rodando} onClick={executar}>▶ Rodar</button>} />
+        botoes={<button className="botao peq" disabled={rodando} onClick={executar}>▶ Rodar</button>} />
       <AjudaProfessor key={`revisar-${linguagem}`} rotulo="Revisar meu código" acao="revisar-codigo"
         dados={() => ({ linguagem: NOME_LINGUAGEM[linguagem], codigo: p.treino[linguagem], resultado: resultado ? (resultado.erro ? `Erro: ${resultado.erro}` : `Saída: ${resultado.saida || '(nada)'}`) : '' })} />
       <AjudaProfessor key={`desafio-${linguagem}`} rotulo="Desafio extra" acao="desafio-extra"
@@ -157,7 +157,7 @@ export function Dicas({ secao, setSecao, erroRealce }) {
           {[['comum', 'Comuns'], ['avancado', 'Mais complexos']].map(([nivel, nome]) => {
             const lista = ERROS.filter((e) => e.linguagem === linguagem && e.nivel === nivel && filtrar(e));
             return lista.length > 0 && (
-              <div key={nivel} className="coluna">
+              <div key={nivel} className="coluna grade-erros">
                 <span className="rotulo">{nome} · {lista.length}</span>
                 {lista.map((e) => <CartaoErro key={e.id} erro={e} realce={e.id === erroRealce} />)}
               </div>
@@ -214,8 +214,8 @@ export function Progresso({ p, hoje, aoExportar, aoImportar, usuario, nuvem, aoS
         <span className="rotulo">Levar o progresso</span>
         <p className="suave">Um arquivo com tudo: XP, sequência, lições, revisões e o código do Treino. Abre em qualquer aparelho com o Arcano.</p>
         <div className="linha-flex">
-          <button className="btn peq" onClick={aoExportar}>⤓ Exportar</button>
-          <button className="btn fantasma peq" onClick={() => arquivo.current.click()}>⤒ Importar</button>
+          <button className="botao peq" onClick={aoExportar}>⤓ Exportar</button>
+          <button className="botao fantasma peq" onClick={() => arquivo.current.click()}>⤒ Importar</button>
           <input ref={arquivo} type="file" accept="application/json,.json" hidden onChange={async (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) aoImportar(await f.text()); }} />
         </div>
       </div>
@@ -250,8 +250,8 @@ function Sincronizar({ usuario, nuvem, aoSincronizar }) {
           <p style={{ fontSize: 14.5 }}>Conectada como <strong>{usuario.email}</strong>. O progresso vai para a nuvem sozinho e aparece igual no PC e no celular.</p>
           <p className="suave" style={{ fontSize: 14 }}>{situacao}</p>
           <div className="linha-flex">
-            <button className="btn fantasma peq" onClick={aoSincronizar} disabled={nuvem.estado === 'sincronizando'}>↻ Sincronizar agora</button>
-            <button className="btn fantasma peq" onClick={() => N.sair()}>Sair</button>
+            <button className="botao fantasma peq" onClick={aoSincronizar} disabled={nuvem.estado === 'sincronizando'}>↻ Sincronizar agora</button>
+            <button className="botao fantasma peq" onClick={() => N.sair()}>Sair</button>
           </div>
         </>
       ) : (
@@ -260,7 +260,7 @@ function Sincronizar({ usuario, nuvem, aoSincronizar }) {
           <input className="busca" type="email" autoComplete="email" placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} required aria-label="E-mail" />
           <input className="busca" type="password" autoComplete="current-password" placeholder="Senha" value={senha} onChange={(e) => setSenha(e.target.value)} required aria-label="Senha" />
           {erro && <p style={{ color: 'var(--erro)', fontSize: 14 }}>{erro}</p>}
-          <button className="btn peq" type="submit" disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar'}</button>
+          <button className="botao peq" type="submit" disabled={entrando}>{entrando ? 'Entrando…' : 'Entrar'}</button>
         </form>
       )}
     </div>
