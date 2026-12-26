@@ -93,7 +93,7 @@
 <h3 align="center"><samp>✮ Pré-Requisitos</samp></h3>
 
 <div align="center">
-  <a href="https://nodejs.org"><img src="./assets/readme/ferramenta-node-js-18-ou-mais-novo.svg" width="412" alt="Node.js 18 ou mais novo: dependências, testes e build"/></a>
+  <a href="https://nodejs.org"><img src="./assets/readme/ferramenta-node-js-22-ou-mais-novo.svg" width="412" alt="Node.js 22 ou mais novo: dependências, testes e build"/></a>
   <a href="https://dotnet.microsoft.com/download"><img src="./assets/readme/ferramenta-net-sdk-10.svg" width="412" alt=".NET SDK 10: publicar o compilador de C#"/></a>
   <a href="https://www.python.org"><img src="./assets/readme/ferramenta-python-3-11-ou-mais-novo.svg" width="412" alt="Python 3.11 ou mais novo: conferir o conteúdo nos testes"/></a>
   <a href="https://www.microsoft.com/edge"><img src="./assets/readme/ferramenta-microsoft-edge.svg" width="412" alt="Microsoft Edge: teste de ponta a ponta"/></a>
@@ -125,14 +125,14 @@ $ npm run teste:navegador
 
 <div align="center">
   <img src="./assets/readme/ajuste-supabase.svg" width="412" alt="Supabase. VITE_SUPABASE_URL: endereço do projeto; VITE_SUPABASE_CHAVE: chave pública (publishable) do projeto; supabase/arcano.sql: tabela do progresso e regra de acesso"/>
-  <img src="./assets/readme/ajuste-ponte-local.svg" width="412" alt="Ponte local. npm run ponte: liga o professor e a nota no computador; ORACULO_VAULT: vault do Obsidian que recebe a nota; ARCANO_PONTE_PORTA: porta local (padrão: 47321)"/>
+  <img src="./assets/readme/ajuste-ponte-local.svg" width="412" alt="Ponte local. npm run ponte: liga o professor e a nota no computador; ORACULO_VAULT: vault do Obsidian que recebe a nota; ARCANO_PONTE_COMANDO: comando de IA que responde como professor"/>
 </div>
 
 <img align="left" width="36" src="./assets/readme/icone-nuvem.svg" alt=""/> Copie `env.exemplo`, renomeie para `.env` e preencha com os dados do projeto no Supabase. Sem o `.env`, o aplicativo funciona normalmente, com o progresso guardado no aparelho.
 
 <img align="left" width="36" src="./assets/readme/icone-trava.svg" alt=""/> A regra de acesso criada por `supabase/arcano.sql` permite que cada pessoa leia e grave somente o próprio progresso. O script pode ser executado mais de uma vez.
 
-<img align="left" width="36" src="./assets/readme/icone-link.svg" alt=""/> A ponte local aceita pedidos apenas do aplicativo. O comando de IA que ela chama fica em `ponte/ponte.mjs` e precisa estar instalado e conectado no computador.
+<img align="left" width="36" src="./assets/readme/icone-link.svg" alt=""/> A ponte local aceita pedidos apenas do aplicativo. O comando de IA que responde como professor é definido em `ARCANO_PONTE_COMANDO`, no `.env`, e precisa estar instalado e conectado no computador.
 
 <br>
 

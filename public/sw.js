@@ -1,4 +1,4 @@
-const VERSAO = 'arcano-v3';
+const VERSAO = 'arcano-v4';
 const CASCA = ['/', '/index.html', '/manifest.json', '/icone.svg', '/icone-192.png', '/icone-512.png'];
 
 self.addEventListener('install', (e) => {
